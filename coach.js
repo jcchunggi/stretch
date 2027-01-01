@@ -1,0 +1,83 @@
+// The coach: turns test results, free time and feedback into the next thing to do. No screens here, so it can be tested alone.
+// It follows matthewismith's blueprint: one or two skills, test for the lowest rung, stack 3 to 5 stretches, 1 or 2 hard sessions a week.
+self.Coach=(me,st,now=()=>new Date())=>{
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const back=n=>{const d=now();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-n)},age=s=>{const[y,m,a]=s.split('-').map(Number);return Math.round((back(0)-new Date(y,m-1,a))/864e5)},dow=()=>(now().getDay()+6)%7;
+const SIDE=x=>/arm/.test(x.d||'')||['cross','tricep','side','neck','ctwist','scratch','thread'].includes(x.id)?'side':'leg';
+
+// ---------- timelines: a list of timed steps, whatever they came from
+function timeline(){const T={steps:[],parts:[],T:0};T.part=id=>T.parts.push({id,at:T.T});T.add=o=>{o.at=T.T;T.T+=o.d;o.p=T.parts.length-1;T.steps.push(o)};return T}
+function held(T,id,secs){const x={...EX[id],id},loop=x.loop||x.g.rep&&(x.g.rep[0]+x.g.rep[1]+x.g.rep[2])/2,sides=x.g.two?['Left '+SIDE(x),'Right '+SIDE(x)]:[''];T.part(id);
+ sides.forEach((side,i)=>{T.add({k:'rest',x,side,d:me.ready,act:i?'Switch sides':'Get ready',say:i?'Switch sides.':`${x.n}. ${x.c}${side?' '+side+' first.':''}`});
+  T.add({k:'work',x,side,d:secs,act:loop?'Keep moving':'Hold and breathe',loop,a:0,b:1,say:loop?'Go':'',half:secs>=40&&!loop})})}
+const quick=e=>{const T=timeline();e.forEach(([id,s])=>held(T,id,s||EX[id].g.hold||40));return T};
+// open = small stretches, in order. pair = [assisted, resisted], done in turns. level 0 to 2 sets the reps. cap = most sets. plus = an extra set for the limiting part
+function stack({open,pair,level,cap,warm,rest,plus}){const T=timeline(),up=level-1,order=[],sets=e=>Math.max(1,Math.min(cap,EX[e].g.s+Math.min(0,up)+(e===plus?1:0)));T.sets=sets;
+ warm.forEach(([id,s])=>held(T,id,s));for(const e of open)for(let j=1;j<=sets(e);j++)order.push([e,j]);
+ for(let j=1;j<=Math.max(...pair.map(sets));j++)for(const e of pair)if(j<=sets(e))order.push([e,j,1]);
+ const seen={};for(const[e,j,pr]of order){const x={...EX[e],id:e},g=x.g,sides=g.two?['Left '+SIDE(x),'Right '+SIDE(x)]:[''];if(T.parts.at(-1)?.id!==e)T.part(e);
+  sides.forEach((side,i)=>{const o={x,set:j,sets:sets(e),side},fresh=!seen[e]&&!i;T.add({...o,k:'rest',d:i?me.ready:Math.max(me.ready,fresh?20:pr?30:rest),act:i?'Switch sides':fresh?'Get ready':'Rest',say:i?'Switch sides.':fresh?`Next, ${x.n}. ${x.c}${side?' '+side+' first.':''}`:`Rest. Then ${x.n}, set ${j}.`});
+   if(g.cr){const n=Math.max(3,g.cr+Math.min(0,up)*2),push=level>1?8:5;T.add({...o,k:'work',d:g.set||6,act:g.set?'Settle and breathe':'Ease in',ph:0,a:0,b:.45,say:g.set?'Settle in and breathe out slowly.':'Ease in'});
+    for(let r=1;r<=n;r++){const p=.45+.55*(r-1)/n;T.add({...o,k:'work',d:push,act:'Push gently',ph:1,rep:r,reps:n,a:p,b:p,say:'Push'});T.add({...o,k:'work',d:10,act:'Relax deeper',ph:2,rep:r,reps:n,a:p,b:p+.55/n,say:r===1?'Relax, a little deeper':'Relax'})}}
+   else if(g.rep){const n=g.r+up*2;for(let r=1;r<=n;r++)[g.rep[0],r===n&&g.last||g.rep[1],g.rep[2]].forEach((d,q)=>T.add({...o,k:'work',d,act:g.w[q],ph:q,rep:r,reps:n,a:q?1:0,b:q<2?1:0,say:q?(r===1?g.w[q]:''):r===1?g.w[0]:r===n?'Last one':''+r}))}
+   else T.add({...o,k:'work',d:g.hold+up*10,act:'Hold and breathe',ph:0,a:0,b:1,say:'Hold, and keep breathing',half:1})});seen[e]=1}
+ return T}
+
+// ---------- results. Each is {d, v:[left,right] or [value]}. The stiffer side decides.
+const worst=(t,r)=>TESTS[t].up?Math.min(...r.v):Math.max(...r.v),latest=t=>me.tests[t]?.at(-1),pass=(t,v,goal)=>TESTS[t].up?v>=goal:v<=goal;
+// 0 to 10: a test's first four marks count as 0, 3.3, 6.7 and 10
+function rate(t,v){if(TESTS[t].pick)return v*2.5;const m=TESTS[t].marks.map(x=>x[0]),up=m[1]>m[0];for(let i=0;i<3;i++)if(i===2||(up?v<m[i+1]:v>m[i+1]))return Math.round(Math.max(0,Math.min(10,(i+(v-m[i])/(m[i+1]-m[i]))*10/3))*10)/10}
+const GOOD=6.7,SOON=14,FULL=42;
+// The ladder: every part with its score, lowest first to fix. On a tie the earlier part in the list wins, so length comes before strength.
+function scale(keys){const rows=keys.map(k=>{const r=latest(PARTS[k].t);return{k,r,s:r?rate(PARTS[k].t,worst(PARTS[k].t,r)):null}}),done=rows.filter(x=>x.r),low=done.reduce((m,x)=>!m||x.s<m.s?x:m,null);return{rows,done:done.length,lim:low&&low.s<GOOD&&(done.length>1||keys.length===1)?low.k:null}}
+const partsOf=gs=>[...new Set((gs||[]).flatMap(g=>SKILLS[g].parts))];
+// Stage 0, 1, 2, or 3 once the last target is met
+const stage=g=>{const k=SKILLS[g],r=latest(k.test);if(!r)return 0;const i=k.gates.findIndex(x=>!pass(k.test,worst(k.test,r),x));return i<0?3:i};
+const skillScore=g=>{const r=latest(SKILLS[g].test);return r?rate(SKILLS[g].test,worst(SKILLS[g].test,r)):null};
+// No believable gain between the last two checks of this goal, at least ten days apart
+function stuck(g){const t=SKILLS[g].test,r=me.tests[t]||[];if(r.length<2||stage(g)>2)return false;const a=r.at(-2),b=r.at(-1);if(age(a.d)-age(b.d)<10)return false;const d=worst(t,b)-worst(t,a);return(TESTS[t].up?d:-d)<TESTS[t].real}
+// Every two weeks: the goal and the limiting part. The whole ladder only every six weeks, so testing stays short.
+function due(gs){const keys=partsOf(gs),lim=scale(keys).lim,old=(t,n)=>{const r=latest(t);return!r||age(r.d)>=n},L=gs.map(g=>SKILLS[g].test).filter(t=>old(t,SOON));if(lim&&old(PARTS[lim].t,SOON))L.push(PARTS[lim].t);for(const k of keys)if(old(PARTS[k].t,FULL))L.push(PARTS[k].t);return[...new Set(L)]}
+
+// ---------- one stacked session for a skill, chosen from the ladder and cut to the time there is
+const paused=id=>me.avoid[id]&&age(me.avoid[id])<14;
+const WARM=[['march',60],['swing',40],['arms',50],['squat',60]],BRIEF=[['march',45],['squat',45]];
+function session(g,mins){const k=SKILLS[g],s=stage(g),keep=s>2,level=Math.max(0,Math.min(2,keep?0:s+(me.prog?.adj||0))),turn=s+(stuck(g)?1:0),ok=e=>!paused(e);
+ let pair=(s===0&&k.early||k.pair).filter(ok);const rows=scale(k.parts).rows.filter(x=>x.r&&x.s<GOOD).sort((a,b)=>a.s-b.s),lim=scale(k.parts).lim;
+ const choose=p=>{const x=PARTS[p].x,i=turn%x.length;return[...x.slice(i),...x.slice(0,i)].find(e=>ok(e)&&!pair.includes(e))};
+ const n=mins<=15?1:mins<=30?2:3,limEx=lim&&(PARTS[lim].x.find(e=>pair.includes(e))||choose(lim)),open=[...new Set([...rows.map(r=>choose(r.k)),...k.open.filter(e=>ok(e)&&!pair.includes(e))])].filter(Boolean).slice(0,n);
+ if(!pair.length)pair=open.splice(-1);let T,best;const rest=mins>30?60:30;
+ fit:for(const cap of keep?[1]:[4,3,2,1])for(const warm of[WARM,BRIEF]){T=stack({open,pair,level,cap,warm,rest,plus:limEx});if(T.T<=mins*63)break fit}
+ const why=[];if(lim){const r=rows.find(x=>x.k===lim);why.push(`${EX[limEx||pair[0]].n} gets priority. Your lowest rung is ${PARTS[lim].n.toLowerCase()}, at ${r.s.toFixed(1)} of 10.`)}
+ else if(k.parts.every(p=>!latest(PARTS[p].t)))why.push('This is the standard stack. Take the tests and it will be built around you.');else why.push('No single part stands out, so the stack covers the whole skill.');
+ why.push(pair.length>1?`${EX[pair[0]].n} opens the range and ${EX[pair[1]].n.toLowerCase()} makes it strong. You take them in turns.`:'');
+ if(stuck(g))why.push('Your last two checks showed no clear change, so this uses a different stretch for that part.');
+ if(me.prog?.adj<0)why.push('It is lighter because you said the last one was too hard.');if(me.prog?.adj>0)why.push('It is harder because you said the last one was too easy.');
+ const off=Object.keys(me.avoid).filter(e=>paused(e)&&[...k.pair,...k.open].includes(e));if(off.length)why.push(`${off.map(e=>EX[e].n).join(' and ')} ${off.length>1?'are':'is'} paused because it hurt.`);
+ if(keep)why.push('You have reached this skill, so one short session now and then is enough to keep it.');
+ return{T,ids:[...open,...pair],open,pair,lim,level,why:why.filter(Boolean)}}
+
+// Keys: 'wake' a routine, 'sk-pike@25' a skill session of 25 minutes, 'fx-ankles' a light day for one part
+function plan(key){const[name,m]=key.split('@'),mk=(T,o)=>({key,T,min:Math.max(1,Math.round(T.T/60)),...o});
+ if(name.startsWith('sk-')){const g=name.slice(3),s=session(g,+m||me.prog?.mins||25);return mk(s.T,{...s,n:SKILLS[g].n,a:SKILLS[g].a,tip:SKILLS[g].cue,g,heavy:1})}
+ const fx=name.startsWith('fx-')&&PARTS[name.slice(3)],r=fx?{n:'Light day: '+fx.n.toLowerCase(),a:fx.w,e:fx.e}:ROUTINES[name]||me.own.find(o=>o.id===name);if(!r)return null;
+ return mk(quick(r.e),{n:r.n,a:r.a,ids:r.e.map(e=>e[0]),secs:r.e,bed:r.bed,own:!fx&&!ROUTINES[name]})}
+
+// ---------- the week. Hard sessions sit two or more days after sport, or the same evening, never the day after.
+const since=d=>{for(let i=0;i<7;i++)if(st.sport.includes((d+7-i)%7))return i;return 9},score=d=>{const s=since(d);return s===1?-9:(s===0?2:3)-(st.sport.includes((d+1)%7)?.5:0)};
+function hardDays(p=me.prog){const free=p?.free?.length?p.free:[0,1,2,3,4,5,6],n=p?.hard||2;let b=null;if(n>1)for(const x of free)for(const y of free){const g=Math.min(y-x,7-y+x);if(x>=y||g<2)continue;const v=score(x)+score(y)+g*.1;if(!b||v>b.v)b={v,d:[x,y]}}
+ return b?b.d:[free.reduce((m,x)=>score(x)>score(m)?x:m,free[0])]}
+const thisWeek=()=>(me.prog?.hist||[]).filter(h=>age(h.d)<=dow());
+function lightDays(p=me.prog){const hard=hardDays(p),free=(p?.free||[]).filter(d=>!hard.includes(d));const n=Math.min(p?.light||0,free.length);return Array.from({length:n},(_,i)=>free[Math.floor((i+.5)*free.length/n)])}
+// The goal that has waited longest goes next
+const nextGoal=()=>{const last=g=>{const h=me.prog.hist.filter(x=>x.g===g).at(-1);return h?age(h.d):999};return me.prog.goals.reduce((m,g)=>last(g)>last(m)?g:m)};
+function lightKey(){const p=me.prog,n=p.hist.filter(h=>h.k==='light').length,lim=scale(partsOf(p.goals)).lim,L=p.goals.flatMap(g=>SKILLS[g].light);return lim&&n%2===0?'fx-'+lim:L[(n>>1)%L.length]}
+// What to do today. kind: check, hard, light, done or rest
+function agenda(){const p=me.prog,t=dow(),W=thisWeek(),did=p.hist.filter(h=>h.d===ymd(now())),hardLeft=p.hard-W.filter(h=>h.k==='hard').length,lightLeft=p.light-W.filter(h=>h.k==='light').length,lastHard=p.hist.filter(h=>h.k==='hard').at(-1),gap=lastHard?age(lastHard.d):99,days=hardDays(),g=nextGoal(),hard={kind:'hard',g,key:`sk-${g}@${p.mins}`},light={kind:'light',key:lightKey()};
+ const tests=due(p.goals);if(tests.length&&p.later!==ymd(now()))return{kind:'check',tests};if(did.length)return{kind:'done'};
+ const ahead=days.filter(d=>d>t).length,room=gap>=2&&since(t)!==1;
+ if(hardLeft>0&&room&&(days.includes(t)||p.free.includes(t)&&ahead<hardLeft))return{...hard,late:!days.includes(t)};
+ if(lightLeft>0&&p.free.includes(t))return{...light,tip:since(t)===1&&hardLeft>0?'You had sport yesterday, so today is easy. His method never puts a hard session the day after.':''};
+ const nx=[1,2,3,4,5,6,7].find(i=>days.includes((t+i)%7));return{kind:'rest',next:nx}}
+function feedback(x){const p=me.prog;if(x==='easy')p.adj=Math.min(1,(p.adj||0)+1);if(x==='hard')p.adj=Math.max(-1,(p.adj||0)-1)}
+return{ymd,back,age,dow,timeline,quick,worst,latest,pass,rate,scale,partsOf,stage,skillScore,stuck,due,paused,plan,since,hardDays,lightDays,thisWeek,agenda,nextGoal,lightKey,feedback,GOOD}};

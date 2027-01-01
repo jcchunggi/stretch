@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),D=__dirname+'/../';const src=fs.readFileSync(D+'data.js','utf8')+'\n'+fs.readFileSync(D+'coach.js','utf8')+'\nself.D={EX,ROUTINES,AREAS,TESTS,PARTS,SKILLS,SPORTS,METHODS,HABITS};';const self={};vm.runInNewContext(src,{self,Date,Math,Object,Array,Set,console});const{D:d,Coach}=self;
+let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}};const rig=fs.readFileSync(D+'body-rig.js','utf8');
+for(const k in d.EX)ok(new RegExp('\\n'+k+':\\{(top|high|cam)').test(rig),'pose '+k);
+for(const k in d.ROUTINES)for(const[e]of d.ROUTINES[k].e)ok(d.EX[e],k+' '+e);
+for(const k in d.SKILLS){const s=d.SKILLS[k];for(const e of[...s.open,...s.pair,...(s.early||[])])ok(d.EX[e]?.g,k+e);for(const p of s.parts)ok(d.PARTS[p],k+p);for(const r of s.light)ok(d.ROUTINES[r],k+' light '+r);ok(d.TESTS[s.test],k+' test');ok(d.EX[s.pose],k+' pose')}
+for(const k in d.PARTS){ok(d.TESTS[d.PARTS[k].t],'part '+k);for(const e of[...d.PARTS[k].x,...d.PARTS[k].e.map(x=>x[0])])ok(d.EX[e]?.g,'part '+k+e)}
+for(const k in d.SPORTS){const s=d.SPORTS[k];if(k==='none')continue;s.skills.forEach(x=>ok(d.SKILLS[x],k+x));ok(d.ROUTINES[s.warm],k+s.warm);s.hi.forEach(e=>ok(d.EX[e],k+e))}
+for(const k in d.HABITS)d.HABITS[k].list.forEach(r=>ok(d.ROUTINES[r],r));
+const me=()=>({ready:10,own:[],tests:{},avoid:{},prog:null});
+// Every skill, stage and time budget: 3 to 5 stretches, inside the time, no gaps
+const T=[10,15,25,40];for(const g in d.SKILLS){const row=[];for(const s of[0,1,2,3])for(const mins of T){const m=me(),t=d.SKILLS[g].test,c=Coach(m,{sport:[]});m.tests[t]=[{d:c.ymd(new Date()),v:[s?d.SKILLS[g].gates[s-1]:(d.TESTS[t].up?d.TESTS[t].lo:d.TESTS[t].hi)]}];ok(c.stage(g)===s,g+' stage '+s+' got '+c.stage(g));const p=c.plan('sk-'+g+'@'+mins);ok(p.ids.length>=3&&p.ids.length<=5,g+s+mins+' n='+p.ids.length+' '+p.ids);ok(new Set(p.ids).size===p.ids.length,'dup '+g);ok(p.T.T<=mins*66,g+' s'+s+' '+mins+' min took '+p.min);let a=0;for(const x of p.T.steps){if(x.at!==a||!(x.d>0))bad++;a+=x.d}if(s===1)row.push(mins+':'+p.min+'['+p.ids+']')}console.log(g,row.join(' '))}
+// The stack follows the lowest rung
+const day=(y)=>()=>new Date(2027,0,y,9);let m=me(),c=Coach(m,{sport:[1]},day(6));const r=(v,dd='2027-01-05')=>[{d:dd,v}];
+Object.assign(m.tests,{fsplit:r([30,32]),pull:r([95,98]),flex:r([3,4])});let p=c.plan('sk-front@15');console.log('tight hip flexors ->',p.ids+'',p.why[0]);ok(p.ids[0]==='couch','flex first');
+m.tests.pull=r([35,40]);m.tests.flex=r([20,22]);p=c.plan('sk-front@15');console.log('tight hamstrings ->',p.ids+'',p.why[0]);ok(p.ids[0]==='ham','ham first');
+m.avoid.ham='2027-01-05';p=c.plan('sk-front@25');ok(!p.ids.includes('ham'),'paused');console.log('ham paused ->',p.ids+'',p.why.at(-1));m.avoid={};
+// Two sessions a week, never the day after sport, over six simulated weeks for several lives
+for(const[life,o]of Object.entries({busy:{hard:1,light:0,mins:10,free:[6],sport:[1,3]},normal:{hard:2,light:2,mins:25,free:[0,1,2,3,4,5,6],sport:[1,5]},athlete:{hard:2,light:1,mins:40,free:[0,2,4,6],sport:[0,2,4]},noSport:{hard:2,light:4,mins:15,free:[0,1,2,3,4],sport:[]}})){let n=1,hist=[];m=me();m.prog={goals:['front','over'],from:'2027-01-04',adj:0,hist,...o};c=Coach(m,{sport:o.sport},()=>new Date(2027,0,3+n,18));for(const g of['front','over'])m.tests[d.SKILLS[g].test]=r([30],'2027-01-04');for(const q of c.partsOf(['front','over']))m.tests[d.PARTS[q].t]=r([d.TESTS[d.PARTS[q].t].start,d.TESTS[d.PARTS[q].t].start],'2027-01-04');
+ let hardN=0,lightN=0,after=0,close=0,checks=0,last=-9;for(n=1;n<=42;n++){const a=c.agenda();if(a.kind==='check'){checks++;for(const t of a.tests)m.tests[t].push({d:c.ymd(new Date(2027,0,3+n)),v:[...m.tests[t].at(-1).v]})}const b=c.agenda();if(b.kind==='hard'||b.kind==='light'){hist.push({d:c.ymd(new Date(2027,0,3+n)),k:b.kind,g:b.g});if(b.kind==='hard'){hardN++;if(n-last<2)close++;last=n;if(c.since(c.dow())===1)after++}else lightN++}}
+ console.log(life,'hard',hardN,'light',lightN,'checks',checks,'day-after-sport',after,'back-to-back',close,'days',c.hardDays()+'');ok(!after&&!close,life);ok(hardN>=o.hard*6-1,life+' hard '+hardN);ok(lightN>=Math.min(o.light,o.free.length-o.hard)*5,life+' light '+lightN)}
+console.log(bad?bad+' FAILED':'all passed');
