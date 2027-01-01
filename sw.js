@@ -1,0 +1,8 @@
+// Works offline after the first visit. Online, the newest files win; raise V only to drop old caches.
+const V='stretch-1',THREE='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',FILES=['./','index.html','app.css','app.js','data.js','body-rig.js','body-mesh.js','app.webmanifest','icons/180.png','icons/192.png','icons/512.png',THREE];
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)))});
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('stretch-')&&n!==V).map(n=>caches.delete(n)))).then(()=>clients.claim())));
+addEventListener('fetch',e=>{const r=e.request,own=r.url.startsWith(registration.scope);if(r.method!=='GET'||!own&&r.url!==THREE)return;
+ const saved=()=>caches.match(r,{ignoreSearch:true});
+ if(!own)return e.respondWith(saved().then(x=>x||fetch(r)));
+ e.respondWith(fetch(r,{cache:'no-cache'}).then(x=>{if(x.ok){const copy=x.clone();e.waitUntil(caches.open(V).then(c=>c.put(r,copy)))}return x}).catch(()=>saved().then(x=>x||Response.error())))});

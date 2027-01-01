@@ -1,81 +1,40 @@
-// Builds body-mesh.js: a smooth human figure, modelled from blended shapes and turned
-// into a mesh with skin weights. Run: node tools/make-body.js
-const fs=require('fs'),path=require('path');
-const C=.0092; // grid cell in metres
-const V=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(a[0],a[1],a[2]);
-const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const cone=(p,a,b,r1,r2)=>{const ab=V(b,a),t=cl(dot(V(p,a),ab)/dot(ab,ab));return len(V(p,mix(a,b,t)))-(r1+(r2-r1)*t)};
-const ell=(p,c,r)=>{const d=V(p,c),a=len([d[0]/r[0],d[1]/r[1],d[2]/r[2]]),b=len([d[0]/r[0]**2,d[1]/r[1]**2,d[2]/r[2]**2]);return b<1e-9?-Math.min(...r):a*(a-1)/b};
-const sm=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k/4};
-// Joints in the modelling pose: +x front, +y up, +z the body's right. Arms 45 degrees out.
-const q=Math.SQRT1_2,SH=[-.01,1.415,.18],ad=[0,-q,q],al=t=>[SH[0]+ad[0]*t,SH[1]+ad[1]*t,SH[2]+ad[2]*t];
-const J={pelvis:[0,.955,0],spine1:[-.01,1.06,0],spine2:[-.015,1.22,0],neck:[-.015,1.46,0],head:[0,1.56,0],sh:SH,el:al(.29),wr:al(.54),hip:[0,.925,.095],kn:[0,.495,.095],an:[0,.08,.095]};
-const off=(t,x,n)=>{const p=al(t);return[p[0]+x,p[1]+q*n,p[2]+q*n]}; // x = front, n = outer side of the arm
-function torso(p){
- let d=ell(p,[0,1.27,0],[.112,.19,.15]);
- const a=(e,k=.05)=>{d=sm(d,e,k)};
- a(ell(p,[-.012,1.38,0],[.085,.085,.155]));a(ell(p,[.005,1.09,0],[.09,.15,.125]),.07);a(ell(p,[-.005,.975,0],[.1,.1,.15]),.07);
- a(ell(p,[-.06,.915,.072],[.078,.088,.075]),.04);a(ell(p,[.068,1.335,.075],[.045,.06,.078]),.03);
- a(cone(p,[-.05,1.34,.115],[-.035,1.13,.095],.052,.035),.04);a(cone(p,[-.035,1.49,.03],[-.02,1.435,.15],.03,.028),.05);
- a(cone(p,[-.02,1.42,0],[.0,1.57,0],.056,.05),.045);
- a(ell(p,[-.07,1.37,.085],[.035,.07,.05]),.04);return d}
-function head(p){
- let d=ell(p,[-.008,1.69,0],[.098,.103,.077]);const a=(e,k)=>{d=sm(d,e,k)};
- a(ell(p,[.03,1.625,0],[.066,.078,.058]),.04);a(ell(p,[.062,1.577,0],[.026,.022,.026]),.03);
- a(ell(p,[.079,1.69,.022],[.017,.011,.03]),.016);a(cone(p,[.088,1.675,0],[.108,1.639,0],.007,.0115),.014);a(ell(p,[.1,1.636,.01],[.01,.007,.008]),.008);
- a(ell(p,[.066,1.645,.04],[.022,.022,.02]),.02);a(ell(p,[.083,1.6,0],[.0115,.0095,.025]),.012);
- d=-sm(-d,ell(p,[.099,1.668,.033],[.013,.011,.018]),.012);a(ell(p,[.0755,1.668,.033],[.0135,.0125,.0155]),.004);
- a(ell(p,[-.006,1.65,.078],[.021,.031,.0115]),.008);return d}
-const hair=p=>Math.max(ell(p,[-.014,1.702,0],[.104,.106,.084]),-(p[1]-1.655-(p[0]>0?(p[0])*.95:p[0]*.55)));
-function arm(p){
- let d=cone(p,al(0),al(.29),.05,.037);const a=(e,k=.03)=>{d=sm(d,e,k)};
- a(ell(p,off(.02,0,.008),[.058,.062,.056]));a(cone(p,off(.1,.016,0),off(.2,.016,0),.034,.032));a(cone(p,off(.08,-.018,0),off(.19,-.016,0),.034,.03));
- a(cone(p,al(.29),al(.53),.038,.025));a(cone(p,off(.32,.008,.006),off(.4,.004,.004),.04,.034));
- // hand
- const h=(t,x,n=0)=>off(.54+t,x,n);
- a(cone(p,h(.0,.0),h(.07,.017),.022,.0155),.02);a(cone(p,h(.01,-.004),h(.07,-.017),.021,.0145),.02);a(cone(p,h(.02,0),h(.075,0),.019,.0155),.02);
- let f=1;[[.027,.15,.0118],[.0092,.163,.0122],[-.0092,.156,.0118],[-.027,.136,.0108]].forEach(([x,l,r])=>{f=Math.min(f,cone(p,h(.07,x*.92),h(l,x*1.1,-.008),r+.0008,r-.0012))});
- f=sm(f,cone(p,h(.018,.022),h(.085,.056,-.01),.014,.0095),.012);return sm(d,f,.011)}
-function leg(p){
- let d=cone(p,[0,.9,.093],[0,.5,.095],.082,.05);const a=(e,k=.035)=>{d=sm(d,e,k)};
- a(ell(p,[.03,.735,.104],[.056,.155,.06]));a(ell(p,[-.03,.73,.09],[.05,.15,.056]));a(ell(p,[.024,.575,.07],[.028,.05,.026]),.025);
- a(ell(p,[.036,.502,.095],[.02,.028,.026]),.02);a(cone(p,[0,.5,.095],[-.003,.1,.095],.046,.031));
- a(ell(p,[-.03,.375,.108],[.038,.1,.034]),.025);a(ell(p,[-.03,.36,.08],[.038,.11,.032]),.025);
- a(ell(p,[-.004,.082,.126],[.012,.014,.009]),.014);a(ell(p,[.0,.09,.064],[.012,.014,.009]),.014);
- a(cone(p,[-.036,.14,.095],[-.05,.045,.095],.013,.024),.02);
- a(ell(p,[-.042,.03,.095],[.033,.031,.03]),.03);a(cone(p,[.0,.066,.094],[.105,.03,.093],.034,.023),.035);a(ell(p,[.1,.022,.098],[.045,.021,.045]),.025);
- let t=1;[[.072,.172,.0145],[.0925,.168,.0105],[.108,.16,.01],[.122,.149,.0095],[.135,.136,.0088]].forEach(([z,x,r])=>{t=Math.min(t,cone(p,[.115,.018,z],[x,.0135,z+.002],r+.002,r))});
- return sm(d,t,.012)}
-function body(P){const p=[P[0],P[1],Math.abs(P[2])];let d=sm(torso(p),leg(p),.045);
- if(p[1]>1.4)d=sm(d,head(p),.03),d=sm(d,hair(p),.006);if(p[2]>.06)d=sm(d,arm(p),.035);return d}
-// Surface nets
-const lo=[-.16,-.02,-.76],hi=[.21,1.84,.76],N=lo.map((l,i)=>Math.ceil((hi[i]-l)/C)+1),id=(x,y,z)=>x+N[0]*(y+N[1]*z);
-const F=new Float32Array(N[0]*N[1]*N[2]);
-for(let z=0;z<N[2];z++)for(let y=0;y<N[1];y++)for(let x=0;x<N[0];x++)F[id(x,y,z)]=body([lo[0]+x*C,lo[1]+y*C,lo[2]+z*C]);
-const pos=[],map=new Map(),tri=[];
-for(let z=0;z<N[2]-1;z++)for(let y=0;y<N[1]-1;y++)for(let x=0;x<N[0]-1;x++){
- const v=[];for(let i=0;i<8;i++)v.push(F[id(x+(i&1),y+(i>>1&1),z+(i>>2&1))]);let s=[0,0,0],n=0;
- for(let a=0;a<8;a++)for(const b of[1,2,4])if(!(a&b)){const u=v[a],w=v[a|b];if((u<0)!==(w<0)){const t=u/(u-w);s[0]+=(a&1)+(b===1?t:0);s[1]+=(a>>1&1)+(b===2?t:0);s[2]+=(a>>2&1)+(b===4?t:0);n++}}
- if(n){map.set(id(x,y,z),pos.length);pos.push([lo[0]+(x+s[0]/n)*C,lo[1]+(y+s[1]/n)*C,lo[2]+(z+s[2]/n)*C])}}
-for(let z=1;z<N[2]-1;z++)for(let y=1;y<N[1]-1;y++)for(let x=1;x<N[0]-1;x++){const f=F[id(x,y,z)]<0;
- [[1,0,0],[0,1,0],[0,0,1]].forEach((e,k)=>{if(f!==(F[id(x+e[0],y+e[1],z+e[2])]<0)){const u=[0,0,0],w=[0,0,0];u[(k+1)%3]=1;w[(k+2)%3]=1;
-  const g=(a,b)=>map.get(id(x-a*u[0]-b*w[0],y-a*u[1]-b*w[1],z-a*u[2]-b*w[2])),A=g(0,0),B=g(1,0),D=g(1,1),E=g(0,1);f?tri.push(A,B,D,A,D,E):tri.push(A,D,B,A,E,D)}})}
-// Keep the biggest connected piece
-const par=pos.map((_,i)=>i),find=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i};for(let i=0;i<tri.length;i+=3){par[find(tri[i])]=find(tri[i+1]);par[find(tri[i+1])]=find(tri[i+2])}
-const cnt={};pos.forEach((_,i)=>{const r=find(i);cnt[r]=(cnt[r]||0)+1});const big=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
-const re=pos.map(()=>-1),P2=[];pos.forEach((p,i)=>{if(find(i)===big){re[i]=P2.length;P2.push(p)}});const T2=[];for(let i=0;i<tri.length;i+=3)if(re[tri[i]]>=0)T2.push(re[tri[i]],re[tri[i+1]],re[tri[i+2]]);
-// Skin weights: nearest bones, then smoothed over the surface
-const m=p=>[p[0],p[1],-p[2]],B=[['pelvis',[[0,.96,-.07],[0,.96,.07]]],['spine1',[[-.01,1.07,-.04],[-.01,1.07,.04]],[[-.01,1.07,0],[-.01,1.19,0]]],['spine2',[[-.01,1.24,0],[-.015,1.42,0]],[[-.01,1.4,-.12],[-.01,1.4,.12]],[[-.03,1.3,-.1],[-.03,1.3,.1]]],['neck',[[-.01,1.47,0],[0,1.54,0]]],['head',[[0,1.6,0],[0,1.72,0]]]];
-const L=[['uarm',J.sh,J.el],['farm',J.el,J.wr],['hand',J.wr,al(.68)],['thigh',[0,.9,.095],J.kn],['shin',J.kn,J.an],['foot',[-.02,.05,.095],[.14,.025,.095]]];
-for(const s of['R','L'])for(const[n,a,b]of L)B.push([n+s,s==='R'?[a,b]:[m(a),m(b)]]);
-const seg=(p,[a,b])=>cone(p,a,b,0,0);
-let W=P2.map(p=>{const d=B.map(([n,...s])=>{if(/R$/.test(n)&&p[2]<-.002||/L$/.test(n)&&p[2]>.002)return 9;let v=Math.min(...s.map(g=>seg(p,g)));if(/^uarm/.test(n))v+=Math.max(0,.155-Math.abs(p[2]))*1.5;if(/^thigh/.test(n))v+=Math.max(0,p[1]-.93)*1.2;return v}),lo=Math.min(...d),w=d.map(v=>Math.exp(-38*(v-lo))),t=w.reduce((a,b)=>a+b);return w.map(v=>v/t)});
-const nb=P2.map(()=>new Set());for(let i=0;i<T2.length;i+=3)for(let k=0;k<3;k++){nb[T2[i+k]].add(T2[i+(k+1)%3]);nb[T2[i+(k+1)%3]].add(T2[i+k])}
-for(let it=0;it<14;it++)W=W.map((w,i)=>{const o=w.map(v=>v*.5),n=nb[i].size;for(const j of nb[i])for(let k=0;k<o.length;k++)o[k]+=W[j][k]*.5/n;return o});
-// Light smoothing of the surface itself, skipped on face, hands and feet
-let S=P2;for(let it=0;it<3;it++)S=S.map((p,i)=>{const fine=p[1]>1.55||p[1]<.06||Math.abs(p[2])>.53,k=fine?(Math.abs(p[2])>.53?.3:.12):.5,a=[0,0,0];for(const j of nb[i])for(let c=0;c<3;c++)a[c]+=S[j][c]/nb[i].size;return mix(p,a,k)});
-const n=S.length,ps=new Int16Array(n*3),ix=new Uint8Array(n*4),wt=new Uint8Array(n*4),tr=new Uint16Array(T2);if(n>65535)throw Error('too many vertices');
-S.forEach((p,i)=>{p.forEach((v,k)=>ps[i*3+k]=Math.round(v*16000));const o=W[i].map((w,b)=>[w,b]).sort((a,b)=>b[0]-a[0]).slice(0,4),t=o.reduce((a,b)=>a+b[0],0);let left=255;o.forEach(([w,b],k)=>{const v=k===3?left:Math.min(left,Math.round(w/t*255));left-=v;ix[i*4+k]=b;wt[i*4+k]=v});wt[i*4]+=0});
-const b64=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64');
-fs.writeFileSync(path.join(__dirname,'../body-mesh.js'),'// Generated by tools/make-body.js: the 3D figure used on the page\nself.BODY_MESH='+JSON.stringify({bones:B.map(b=>b[0]),J,pos:b64(ps),ix:b64(ix),wt:b64(wt),tri:b64(tr)},null,1)+';\n');
-console.log(n,'vertices',T2.length/3,'triangles');
+// Builds body-mesh.js: a man and a woman, from the public domain (CC0) MakeHuman base body
+// in tools/makehuman. Both share faces and skin weights. Run: node tools/make-body.js
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),dir=path.join(__dirname,'makehuman'),read=f=>fs.readFileSync(path.join(dir,f));
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),len=a=>Math.hypot(...a),sm=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const base=[],faces={};let g;
+for(const l of read('base.obj').toString().split('\n')){const p=l.trim().split(/\s+/);if(p[0]==='v')base.push(p.slice(1,4).map(Number));else if(p[0]==='g')faces[g=p[1]]??=[];else if(p[0]==='f')faces[g].push(p.slice(1).map(x=>parseInt(x)-1))}
+const target=(V,file,k)=>{for(const l of zlib.gunzipSync(read(file)).toString().split('\n')){const p=l.trim().split(/\s+/);if(p.length===4&&l[0]!=='#')for(let i=0;i<3;i++)V[+p[0]][i]+=p[i+1]*k}};
+const cubes={};for(const k in faces)if(k.startsWith('joint-'))cubes[k.slice(6)]=[...new Set(faces[k].flat())];
+function person(sex,muscle){
+ const V=base.map(v=>[...v]);target(V,`caucasian-${sex}-young.target.gz`,1);target(V,`universal-${sex}-young-maxmuscle-averageweight.target.gz`,muscle);
+ const at=n=>cubes[n].reduce((a,i)=>a.map((x,k)=>x+V[i][k]/cubes[n].length),[0,0,0]);
+ const floor=Math.min(...V.slice(0,13380).map(v=>v[1])),hip=at('r-upper-leg'),legs=len(sub(at('r-knee'),hip))+len(sub(at('r-ankle'),at('r-knee')));
+ // Scale so the standing pose (hips .922 m up) just straightens the legs
+ const s=.925/(legs+at('r-ankle')[1]-floor),T=v=>[(v[2]-hip[2])*s,(v[1]-floor)*s,-v[0]*s],j=n=>T(at(n)),mid=(a,b)=>a.map((x,i)=>(x+b[i])/2),c=a=>[a[0],a[1],0];
+ const J={hip:j('r-upper-leg'),kn:j('r-knee'),an:j('r-ankle'),ball:j('r-foot-1'),toe:j('r-toe-2-4'),sh:j('r-shoulder'),el:j('r-elbow'),wr:j('r-hand'),clav:j('r-clavicle'),f1:mid(j('r-finger-3-1'),j('r-finger-4-1')),f2:mid(j('r-finger-3-2'),j('r-finger-4-2')),tip:j('r-finger-3-4'),index:j('r-finger-2-1'),pinky:j('r-finger-5-1'),neck:c(j('neck')),head:c(j('head')),eye:j('r-eye'),mouth:c(j('mouth')),spine1:c(j('spine-3')),spine2:c(mid(j('spine-2'),j('spine-1')))};
+ J.pelvis=[J.hip[0],J.hip[1]+.03,0];return{P:V.map(T),J}}
+const man=person('male',.55),woman=person('female',.3);
+// Keep skin, eyeballs, lashes and the close-fitting layer that clothes are cut from
+const groups={skin:['body'],eyes:['helper-l-eye','helper-r-eye'],lashes:Object.keys(faces).filter(k=>k.includes('eyelashes')),cloth:['helper-tights']},keep=new Map(),tri=[],parts={};
+for(const k in groups){const start=tri.length,v0=keep.size;for(const f of groups[k].flatMap(n=>faces[n])){const q=f.map(i=>{if(!keep.has(i))keep.set(i,keep.size);return keep.get(i)});tri.push(q[0],q[1],q[2]);if(q.length>3)tri.push(q[0],q[2],q[3])}parts[k]={tri:[start,tri.length-start],v:[v0,keep.size-v0]}}
+const ids=[...keep.keys()],n=ids.length;
+// Skin weights. Long bones are split so that twisting spreads along the limb
+const bones=['pelvis','spine1','spine2','neck','head'];for(const s of'RL')for(const b of['clav','uswg','uarm','farm','ftws','hand','fina','finb','tswg','thigh','shin','foot','toes'])bones.push(b+s);
+const W=ids.map(()=>({})),add=(i,b,w)=>{if(w>0)W[i][b]=(W[i][b]||0)+w},along=(p,a,b)=>{const d=sub(b,a);return sub(p,a).reduce((t,x,i)=>t+x*d[i],0)/d.reduce((t,x)=>t+x*x,0)},rig=JSON.parse(read('weights.game_engine.json')).weights;
+for(const[name,list]of Object.entries(rig)){const S=name.endsWith('_l')?'L':'R',b=name.replace(/_[lr]$/,''),m=S==='R'?1:-1,J=man.J,f=a=>[a[0],a[1],a[2]*m];
+ for(const[v,w]of list){const i=keep.get(v);if(i==null)continue;const p=man.P[v];
+  if(b==='pelvis'||b==='Root')add(i,'pelvis',w);else if(b==='spine_01')add(i,'spine1',w);else if(b==='spine_02'){const t=sm(p[1],J.spine1[1]+.04,J.spine2[1]+.04);add(i,'spine1',w*(1-t));add(i,'spine2',w*t)}else if(b==='spine_03')add(i,'spine2',w);else if(b==='neck_01')add(i,'neck',w);else if(b==='head')add(i,'head',w);
+  else if(b==='clavicle')add(i,'clav'+S,w);
+  else if(b==='upperarm'){const t=sm(along(p,f(J.sh),f(J.el)),0,.9);add(i,'uswg'+S,w*(1-t));add(i,'uarm'+S,w*t)}
+  else if(b==='lowerarm'){const t=sm(along(p,f(J.el),f(J.wr)),.1,1);add(i,'farm'+S,w*(1-t));add(i,'ftws'+S,w*t)}
+  else if(b==='hand'||b.startsWith('thumb'))add(i,'hand'+S,w);else if(/_01$/.test(b))add(i,'fina'+S,w);else if(/_0[23]$/.test(b))add(i,'finb'+S,w);
+  else if(b==='thigh'){const t=sm(along(p,f(J.hip),f(J.kn)),.05,.9);add(i,'tswg'+S,w*(1-t));add(i,'thigh'+S,w*t)}
+  else if(b==='calf')add(i,'shin'+S,w);else if(b==='foot')add(i,'foot'+S,w);else if(b==='ball')add(i,'toes'+S,w)}}
+let bare=0;const ix=new Uint8Array(n*4),wt=new Uint8Array(n*4);
+ids.forEach((v,i)=>{let o=Object.entries(W[i]);if(!o.length){bare++;let best=9,k=0;for(let j=0;j<parts.skin.v[1];j+=1){const d=len(sub(man.P[ids[j]],man.P[v]));if(d<best&&Object.keys(W[j]).length){best=d;k=j}}o=Object.entries(W[k])}
+ o.sort((a,b)=>b[1]-a[1]);o=o.slice(0,4);const t=o.reduce((a,b)=>a+b[1],0);let left=255;o.forEach(([b,w],k)=>{const q=k===o.length-1?left:Math.min(left,Math.round(w/t*255));left-=q;ix[i*4+k]=bones.indexOf(b);wt[i*4+k]=q})});
+const b64=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64'),pack=P=>{const a=new Int16Array(n*3);ids.forEach((v,i)=>P[v].forEach((x,k)=>a[i*3+k]=Math.round(x*16000)));return b64(a)};
+fs.writeFileSync(path.join(__dirname,'../body-mesh.js'),'// Generated by tools/make-body.js from the CC0 MakeHuman base body\nself.BODY_MESH='+JSON.stringify({bones,parts,ix:b64(ix),wt:b64(wt),tri:b64(new Uint16Array(tri)),man:{J:man.J,pos:pack(man.P)},woman:{J:woman.J,pos:pack(woman.P)}},null,1)+';\n');
+console.log(n,'vertices',tri.length/3,'triangles',bare,'without weights',JSON.stringify(parts));
+for(const p of[man,woman])console.log('height',Math.max(...p.P.slice(0,13380).map(v=>v[1])).toFixed(3),Object.entries(p.J).map(([k,v])=>k+':'+v.map(x=>x.toFixed(3))).join(' '));
