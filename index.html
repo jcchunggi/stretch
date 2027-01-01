@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stretch stacking routine</title>
-<meta name="claude:search" content="A stretching app with illustrated, moving figures. Quick routines for mornings, desk breaks, bed and sport, plus blueprints that build towards a goal such as touching your toes, reaching overhead, a front or side split, a deeper badminton lunge or a longer rowing catch. Guided flexibility tests record centimetres or degrees, and a streak counts the days. The follow-along player has a countdown ring and voice cues. Also: mobility plan, flexibility program, bedtime stretches.">
+<meta name="claude:search" content="A stretching app with illustrated, moving figures. Quick routines for mornings, desk breaks, bed and sport, plus blueprints that build towards a goal such as touching your toes, reaching overhead, a front or side split, a deeper badminton lunge or a longer rowing catch. Guided flexibility tests record centimetres or degrees, some with the camera, find the body part that limits you most and give it extra work, and a streak counts the days. The follow-along player has a countdown ring and voice cues. Also: mobility plan, flexibility program, bedtime stretches.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#16161c" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stretch">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
 <link rel="stylesheet" href="app.css">
-<script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin></script><script defer src="body-mesh.js"></script><script defer src="body-rig.js"></script><script defer src="data.js"></script><script defer src="app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin></script><script defer src="body-mesh.js"></script><script defer src="body-rig.js"></script><script defer src="data.js"></script><script defer src="camera.js"></script><script defer src="app.js"></script>
 </head><body>
 <svg hidden><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z"/></symbol>
@@ -25,6 +25,7 @@
 <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500zM15.5 9a4 4 0 0 1 0 6m2.5-8.500a8 8 0 0 1 0 11"/></symbol>
 <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500zM16 9.500l5 5m0-5l-5 5"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 10.500V17m0-10v.5"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-5l2 2m0-4v4h-4M20 13a8 8 0 0 1-14 5l-2-2m0 4v-4h4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.5 4.500L19 7.5"/></symbol>
 </defs></svg>
 <main id="main"></main>
@@ -36,5 +37,6 @@
 <div class="stage"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.2"/><circle id="parc" cx="50" cy="50" r="48.2" pathLength="100"/></svg><div class="view" id="pfig"></div></div>
 <div class="say"><div class="nm"><span id="pname"></span><button class="ic s" id="pinfo" aria-label="How this stretch works"><svg><use href="#i-info"/></svg></button></div><div id="pact"></div><div id="pnum" role="timer"></div><div id="pmeta"></div><p id="pcue"></p></div></div>
 <div class="ctl"><button class="ic l" id="pback" aria-label="Back"><svg><use href="#i-back"/></svg></button><button class="ic xl" id="pgo"><svg><use/></svg></button><button class="ic l" id="pskip" aria-label="Skip"><svg><use href="#i-next"/></svg></button></div><div class="left"><i id="pbar"></i></div><p id="pleft"></p></dialog>
+<dialog id="cam" aria-labelledby="cname"><div class="bar"><button class="ic" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button><b id="cname"></b><button class="ic" id="cflip" aria-label="Switch camera"><svg><use href="#i-flip"/></svg></button></div><div id="cview"><video id="cvid" playsinline muted></video><canvas id="cov"></canvas></div><div id="csay"><div id="cnum"></div><p id="ctext" role="status"></p></div></dialog>
 <div id="live" class="sr" aria-live="polite"></div>
 </body></html>
