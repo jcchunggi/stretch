@@ -25,8 +25,8 @@ function stack({open,pair,level,cap,warm,rest,plus}){const T=timeline(),up=level
 
 // ---------- results. Each is {d, v:[left,right] or [value]}. The stiffer side decides.
 const worst=(t,r)=>TESTS[t].up?Math.min(...r.v):Math.max(...r.v),latest=t=>me.tests[t]?.at(-1),pass=(t,v,goal)=>TESTS[t].up?v>=goal:v<=goal;
-// 0 to 10: a test's first four marks count as 0, 3.3, 6.7 and 10
-function rate(t,v){if(TESTS[t].pick)return v*2.5;const m=TESTS[t].marks.map(x=>x[0]),up=m[1]>m[0];for(let i=0;i<3;i++)if(i===2||(up?v<m[i+1]:v>m[i+1]))return Math.round(Math.max(0,Math.min(10,(i+(v-m[i])/(m[i+1]-m[i]))*10/3))*10)/10}
+// A nerve that only eases a little is normal, so it scores as good. Otherwise 0 to 10: a test's first four marks count as 0, 3.3, 6.7 and 10
+function rate(t,v){if(TESTS[t].pick)return[0,2.5,7,10][v];const m=TESTS[t].marks.map(x=>x[0]),up=m[1]>m[0];for(let i=0;i<3;i++)if(i===2||(up?v<m[i+1]:v>m[i+1]))return Math.round(Math.max(0,Math.min(10,(i+(v-m[i])/(m[i+1]-m[i]))*10/3))*10)/10}
 const GOOD=6.7,SOON=14,FULL=42;
 // The ladder: every part with its score, lowest first to fix. On a tie the earlier part in the list wins, so length comes before strength.
 function scale(keys){const rows=keys.map(k=>{const r=latest(PARTS[k].t);return{k,r,s:r?rate(PARTS[k].t,worst(PARTS[k].t,r)):null}}),done=rows.filter(x=>x.r),low=done.reduce((m,x)=>!m||x.s<m.s?x:m,null);return{rows,done:done.length,lim:low&&low.s<GOOD&&(done.length>1||keys.length===1)?low.k:null}}
@@ -40,20 +40,23 @@ function stuck(g){const t=SKILLS[g].test,r=me.tests[t]||[];if(r.length<2||stage(
 function due(gs){const keys=partsOf(gs),lim=scale(keys).lim,old=(t,n)=>{const r=latest(t);return!r||age(r.d)>=n},L=gs.map(g=>SKILLS[g].test).filter(t=>old(t,SOON));if(lim&&old(PARTS[lim].t,SOON))L.push(PARTS[lim].t);for(const k of keys)if(old(PARTS[k].t,FULL))L.push(PARTS[k].t);return[...new Set(L)]}
 
 // ---------- one stacked session for a skill, chosen from the ladder and cut to the time there is
+// Tingling, numbness or an electric feeling in a nerve check. The app stops pushing and points to a physio
+const alarm=keys=>keys.filter(k=>PARTS[k].nerve&&scale([k]).rows[0].s===0);
 const paused=id=>me.avoid[id]&&age(me.avoid[id])<14;
 const WARM=[['march',60],['swing',40],['arms',50],['squat',60]],BRIEF=[['march',45],['squat',45]];
-function session(g,mins){const k=SKILLS[g],s=stage(g),keep=s>2,level=Math.max(0,Math.min(2,keep?0:s+(me.prog?.adj||0))),turn=s+(stuck(g)?1:0),ok=e=>!paused(e);
- let pair=(s===0&&k.early||k.pair).filter(ok);const rows=scale(k.parts).rows.filter(x=>x.r&&x.s<GOOD).sort((a,b)=>a.s-b.s),lim=scale(k.parts).lim;
+function session(g,mins){const k=SKILLS[g],s=stage(g),keep=s>2,warnOn=alarm(k.parts),level=Math.max(0,Math.min(2,keep||warnOn.length?0:s+(me.prog?.adj||0))),turn=s+(stuck(g)?1:0),off1=new Set(warnOn.flatMap(p=>PARTS[p].x)),ok=e=>!paused(e)&&!off1.has(e);
+ let pair=(s===0&&k.early||k.pair).filter(ok);const rows=scale(k.parts).rows.filter(x=>x.r&&x.s<GOOD&&!warnOn.includes(x.k)).sort((a,b)=>a.s-b.s),lim=scale(k.parts.filter(p=>!warnOn.includes(p))).lim;
  const choose=p=>{const x=PARTS[p].x,i=turn%x.length;return[...x.slice(i),...x.slice(0,i)].find(e=>ok(e)&&!pair.includes(e))};
  const n=mins<=15?1:mins<=30?2:3,limEx=lim&&(PARTS[lim].x.find(e=>pair.includes(e))||choose(lim)),open=[...new Set([...rows.map(r=>choose(r.k)),...k.open.filter(e=>ok(e)&&!pair.includes(e))])].filter(Boolean).slice(0,n);
  if(!pair.length)pair=open.splice(-1);let T,best;const rest=mins>30?60:30;
  fit:for(const cap of keep?[1]:[4,3,2,1])for(const warm of[WARM,BRIEF]){T=stack({open,pair,level,cap,warm,rest,plus:limEx});if(T.T<=mins*63)break fit}
- const why=[];if(lim){const r=rows.find(x=>x.k===lim);why.push(`${EX[limEx||pair[0]].n} gets priority. Your lowest rung is ${PARTS[lim].n.toLowerCase()}, at ${r.s.toFixed(1)} of 10.`)}
+ const why=warnOn.map(p=>`You felt tingling, numbness or an electric feeling in your ${PARTS[p].n.toLowerCase()} check. See a physio before you push this skill. Until then it stays at the lightest level, without nerve glides. Skip anything that brings the feeling back.`);if(lim){const r=rows.find(x=>x.k===lim);why.push(`${EX[limEx||pair[0]].n} gets priority. Your lowest rung is ${PARTS[lim].n.toLowerCase()}, at ${r.s.toFixed(1)} of 10.`)}
  else if(k.parts.every(p=>!latest(PARTS[p].t)))why.push('This is the standard stack. Take the tests and it will be built around you.');else why.push('No single part stands out, so the stack covers the whole skill.');
  why.push(pair.length>1?`${EX[pair[0]].n} opens the range and ${EX[pair[1]].n.toLowerCase()} makes it strong. You take them in turns.`:'');
  if(stuck(g))why.push('Your last two checks showed no clear change, so this uses a different stretch for that part.');
  if(me.prog?.adj<0)why.push('It is lighter because you said the last one was too hard.');if(me.prog?.adj>0)why.push('It is harder because you said the last one was too easy.');
  const off=Object.keys(me.avoid).filter(e=>paused(e)&&[...k.pair,...k.open].includes(e));if(off.length)why.push(`${off.map(e=>EX[e].n).join(' and ')} ${off.length>1?'are':'is'} paused because it hurt.`);
+ for(const x of rows)if(PARTS[x.k].ease)why.push(PARTS[x.k].ease);
  if(keep)why.push('You have reached this skill, so one short session now and then is enough to keep it.');
  return{T,ids:[...open,...pair],open,pair,lim,level,why:why.filter(Boolean)}}
 
@@ -71,7 +74,7 @@ const thisWeek=()=>(me.prog?.hist||[]).filter(h=>age(h.d)<=dow());
 function lightDays(p=me.prog){const hard=hardDays(p),free=(p?.free||[]).filter(d=>!hard.includes(d));const n=Math.min(p?.light||0,free.length);return Array.from({length:n},(_,i)=>free[Math.floor((i+.5)*free.length/n)])}
 // The goal that has waited longest goes next
 const nextGoal=()=>{const last=g=>{const h=me.prog.hist.filter(x=>x.g===g).at(-1);return h?age(h.d):999};return me.prog.goals.reduce((m,g)=>last(g)>last(m)?g:m)};
-function lightKey(){const p=me.prog,n=p.hist.filter(h=>h.k==='light').length,lim=scale(partsOf(p.goals)).lim,L=p.goals.flatMap(g=>SKILLS[g].light);return lim&&n%2===0?'fx-'+lim:L[(n>>1)%L.length]}
+function lightKey(){const p=me.prog,n=p.hist.filter(h=>h.k==='light').length,lim=scale(partsOf(p.goals)).lim,L=p.goals.flatMap(g=>SKILLS[g].light);return lim&&n%2===0&&!alarm([lim]).length?'fx-'+lim:L[(n>>1)%L.length]}
 // What to do today. kind: check, hard, light, done or rest
 function agenda(){const p=me.prog,t=dow(),W=thisWeek(),did=p.hist.filter(h=>h.d===ymd(now())),hardLeft=p.hard-W.filter(h=>h.k==='hard').length,lightLeft=p.light-W.filter(h=>h.k==='light').length,lastHard=p.hist.filter(h=>h.k==='hard').at(-1),gap=lastHard?age(lastHard.d):99,days=hardDays(),g=nextGoal(),hard={kind:'hard',g,key:`sk-${g}@${p.mins}`},light={kind:'light',key:lightKey()};
  const tests=due(p.goals);if(tests.length&&p.later!==ymd(now()))return{kind:'check',tests};if(did.length)return{kind:'done'};
@@ -80,4 +83,4 @@ function agenda(){const p=me.prog,t=dow(),W=thisWeek(),did=p.hist.filter(h=>h.d=
  if(lightLeft>0&&p.free.includes(t))return{...light,tip:since(t)===1&&hardLeft>0?'You had sport yesterday, so today is easy. His method never puts a hard session the day after.':''};
  const nx=[1,2,3,4,5,6,7].find(i=>days.includes((t+i)%7));return{kind:'rest',next:nx}}
 function feedback(x){const p=me.prog;if(x==='easy')p.adj=Math.min(1,(p.adj||0)+1);if(x==='hard')p.adj=Math.max(-1,(p.adj||0)-1)}
-return{ymd,back,age,dow,timeline,quick,worst,latest,pass,rate,scale,partsOf,stage,skillScore,stuck,due,paused,plan,since,hardDays,lightDays,thisWeek,agenda,nextGoal,lightKey,feedback,GOOD}};
+return{ymd,back,age,dow,timeline,quick,worst,latest,pass,rate,scale,partsOf,alarm,stage,skillScore,stuck,due,paused,plan,since,hardDays,lightDays,thisWeek,agenda,nextGoal,lightKey,feedback,GOOD}};

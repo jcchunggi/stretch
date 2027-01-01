@@ -15,7 +15,7 @@ The app needs a public https address, such as GitHub Pages. Open that address on
 - `index.html`, `app.css`, `app.js`: the page, its look, and the screens and player
 - `data.js`: every stretch, routine, skill, sport and test. Edit this to change content
 - `coach.js`: picks each session from test results, free time and feedback. No screens, so it can be tested alone
-- `camera.js`: runs every flexibility test with the camera, on the device. Results are in degrees
+- `camera.js`: runs the flexibility tests with the camera, on the device. Results are in degrees. The three nerve checks go by feel instead
 - `body-rig.js`: poses, muscle highlights and camera
 - `body-mesh.js`: generated figure. Rebuild with `node tools/make-body.js`
 - `sw.js`, `app.webmanifest`, `icons/`: offline use and phone install. When you add a file to the app, list it in `sw.js`
