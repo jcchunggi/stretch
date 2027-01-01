@@ -20,6 +20,6 @@ The app needs a public https address, such as GitHub Pages. Open that address on
 - `body-mesh.js`: generated figure. Rebuild with `node tools/make-body.js`
 - `sw.js`, `app.webmanifest`, `icons/`: offline use and phone install. When you add a file to the app, list it in `sw.js`
 - `tools/sheet.html`: every pose on one page, for checking
-- `tools/coach.test.js`, `tools/camera.test.js`: run with `node` after changing the coach or the camera tests
+- `tools/coach.test.js`, `tools/camera.test.js`, `tools/hint.test.js`: run with `node` after changing the coach or the camera tests
 
 The figure starts from the MakeHuman base mesh, which is CC0 (public domain).

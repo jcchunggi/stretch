@@ -9,35 +9,41 @@ const knee=s=>180-off(deg(s.hip,s.kn),deg(s.kn,s.an)),elbow=s=>180-off(deg(s.sh,
 // see = joints needed. ang = the line that moves. zero = the resting position counts as 0, which also cancels a tilted phone.
 // ready = in the start position. fault = a short correction. pick = which side: most (moved furthest), track (follow one), near (clearest), both.
 // plant = the joint that stays put, used to tell the two legs apart. lead = the leg in front.
+// lie = wider than tall, so the phone goes on its side.
 // draw = the joints to join up on screen. min = smallest movement that counts
 const STRAIGHT='Keep the knees straight.',HEEL='Keep your heel down.',ELBOW='Keep the elbows straight.',heelUp=(s,b)=>off(foot(s),b)>14;
 const KIND={
-leg:{see:SEE.leg,pick:'most',zero:1,min:15,rest:'Lie side-on with both legs flat and straight.',go:'Raise one leg, knee straight. Hold at the top.',ang:s=>deg(s.hip,s.an),ready:s=>off(deg(s.hip,s.an),deg(s.sh,s.hip))<25&&knee(s)>150,fault:s=>knee(s)<140?'Keep the knee straight.':'',draw:['sh','hip','kn','an']},
-thigh:{see:SEE.trunk,pick:'track',plant:'kn',zero:1,min:4,rest:'Kneel side-on. Back thigh straight up and down.',go:'Tuck your hips and glide forward. Hold at the end.',ang:s=>deg(s.hip,s.kn),ready:s=>off(deg(s.hip,s.kn),deg(s.sh,s.hip))<25,draw:['sh','hip','kn']},
+leg:{lie:1,see:SEE.leg,pick:'most',zero:1,min:15,rest:'Lie side-on with both legs flat and straight.',go:'Raise one leg, knee straight. Hold at the top.',ang:s=>deg(s.hip,s.an),ready:s=>off(deg(s.hip,s.an),deg(s.sh,s.hip))<25&&knee(s)>150,fault:s=>knee(s)<140?'Keep the knee straight.':'',draw:['sh','hip','kn','an']},
+thigh:{lie:1,see:SEE.trunk,pick:'track',plant:'kn',zero:1,min:4,rest:'Kneel side-on. Back thigh straight up and down.',go:'Tuck your hips and glide forward. Hold at the end.',ang:s=>deg(s.hip,s.kn),ready:s=>off(deg(s.hip,s.kn),deg(s.sh,s.hip))<25,draw:['sh','hip','kn']},
 shin:{see:['hip','kn','an','heel','toe'],pick:'track',plant:'an',lead:1,zero:1,min:8,rest:'Stand side-on, one foot in front. Front shin straight up.',go:'Push that knee forward over the toes, heel down. Hold.',ang:shin,ready:s=>off(shin(s),90)<22,fault:(s,b)=>heelUp(s,b)?HEEL:'',draw:['hip','kn','an','toe']},
 fold:{see:SEE.leg,pick:'near',zero:1,min:20,rest:'Stand side-on, tall, feet together.',go:'Fold forward, knees straight. Hold your lowest point.',ang:s=>wrap(deg(s.hip,s.sh)-deg(s.an,s.hip)),ready:s=>off(deg(s.hip,s.sh),deg(s.an,s.hip))<22&&knee(s)>150,fault:s=>knee(s)<138?STRAIGHT:'',draw:['sh','hip','kn','an']},
-seat:{see:SEE.trunk,pick:'near',zero:1,min:8,rest:'Sit side-on, legs wide, back tall.',go:'Fold forward from the hips. Hold your lowest point.',ang:s=>deg(s.hip,s.sh),ready:s=>off(deg(s.hip,s.sh),90)<28,draw:['sh','hip','kn']},
-press:{see:SEE.leg,pick:'near',zero:1,min:8,rest:'Lie side-on, face down, forehead on the floor.',go:'Press your chest up. Hips stay heavy. Hold.',ang:s=>deg(s.hip,s.sh),ready:s=>off(deg(s.hip,s.sh),deg(s.an,s.hip))<25,fault:s=>s.an.y-s.hip.y>size(s)*.45?'Let your hips sink.':'',draw:['sh','hip','kn']},
+seat:{lie:1,see:SEE.trunk,pick:'near',zero:1,min:8,rest:'Sit side-on, legs wide, back tall.',go:'Fold forward from the hips. Hold your lowest point.',ang:s=>deg(s.hip,s.sh),ready:s=>off(deg(s.hip,s.sh),90)<28,draw:['sh','hip','kn']},
+press:{lie:1,see:SEE.leg,pick:'near',zero:1,min:8,rest:'Lie side-on, face down, forehead on the floor.',go:'Press your chest up. Hips stay heavy. Hold.',ang:s=>deg(s.hip,s.sh),ready:s=>off(deg(s.hip,s.sh),deg(s.an,s.hip))<25,fault:s=>s.an.y-s.hip.y>size(s)*.45?'Let your hips sink.':'',draw:['sh','hip','kn']},
 up:{see:SEE.arm,pick:'near',zero:1,min:60,rest:'Stand side-on, arms by your sides.',go:'Raise both arms as high as they go, ribs down. Hold.',ang:s=>wrap(deg(s.sh,s.wr)-deg(s.sh,s.hip)),ready:s=>off(deg(s.sh,s.wr),deg(s.sh,s.hip))<32,fault:s=>elbow(s)<145?ELBOW:'',draw:['hip','sh','el','wr']},
 behind:{see:[...SEE.arm,'heel','toe'],pick:'near',zero:1,min:10,rest:'Stand side-on, arms by your sides.',go:'Lift straight arms behind you. Stand tall. Hold.',ang:s=>wrap(deg(s.sh,s.wr)-deg(s.sh,s.hip)),ready:s=>off(deg(s.sh,s.wr),deg(s.sh,s.hip))<25,fault:s=>elbow(s)<140?ELBOW:(s.wr.x-s.sh.x)*(s.toe.x-s.heel.x)>0?'Your arms go behind you.':'',draw:['hip','sh','el','wr']},
-arch:{see:SEE.arm,pick:'near',zero:1,min:8,rest:'Lie side-on, knees bent, hands flat by your ears.',go:'Push up into your bridge and hold. Lift first, then arch.',ang:s=>deg(s.sh,s.wr),ready:s=>Math.abs(Math.sin(deg(s.sh,s.wr)*Math.PI/180))<.6&&Math.abs(Math.sin(deg(s.sh,s.hip)*Math.PI/180))<.35,draw:['wr','el','sh','hip']},
+arch:{lie:1,see:SEE.arm,pick:'near',zero:1,min:8,rest:'Lie side-on, knees bent, hands flat by your ears.',go:'Push up into your bridge and hold. Lift first, then arch.',ang:s=>deg(s.sh,s.wr),ready:s=>Math.abs(Math.sin(deg(s.sh,s.wr)*Math.PI/180))<.6&&Math.abs(Math.sin(deg(s.sh,s.hip)*Math.PI/180))<.35,draw:['wr','el','sh','hip']},
 turn:{see:SEE.arm,pick:'near',zero:1,min:25,rest:'Stand side-on. Elbow out towards the phone at shoulder height, forearm pointing forward.',go:'Keep the elbow there and turn the hand up and back. Hold.',ang:s=>deg(s.el,s.wr),ready:s=>Math.abs(Math.sin(deg(s.el,s.wr)*Math.PI/180))<.5&&Math.abs(s.el.y-s.sh.y)<size(s)*.4&&Math.abs(s.wr.y-s.sh.y)<size(s)*.5,fault:s=>Math.abs(s.el.y-s.sh.y)>size(s)*.5?'Keep the elbow at shoulder height.':'',draw:['hip','sh','el','wr']},
 sit:{see:[...SEE.leg,'heel','toe'],pick:'near',zero:1,min:40,rest:'Stand side-on, feet shoulder width.',go:'Sink into your deepest squat, heels down. Hold.',ang:s=>deg(s.hip,s.kn),ready:s=>knee(s)>155&&off(deg(s.hip,s.kn),-90)<25,fault:(s,b)=>heelUp(s,b)?'Your heels are lifting. Come up a little.':'',draw:['sh','hip','kn','an']},
-wide:{see:['hip','kn','an'],pick:'both',front:1,min:60,rest:'Face the phone, legs together.',go:'Slide your feet apart, knees straight. Hold your widest.',ang:(a,b)=>off(deg(a.hip,a.an),deg(b.hip,b.an)),ready:v=>v<55,fault:(a,b)=>Math.min(knee(a),knee(b))<140?STRAIGHT:'',draw:['an','kn','hip']},
-long:{see:['hip','kn','an'],pick:'both',min:60,rest:'Stand side-on, feet together, hands on blocks or a chair.',go:'Slide one heel forward and one leg back. Hold your lowest.',ang:(a,b)=>off(deg(a.hip,a.an),deg(b.hip,b.an)),ready:v=>v<55,fault:(a,b)=>Math.min(knee(a),knee(b))<130?STRAIGHT:'',draw:['an','kn','hip']},
+wide:{lie:1,see:['hip','kn','an'],pick:'both',front:1,min:60,rest:'Face the phone, legs together.',go:'Slide your feet apart, knees straight. Hold your widest.',ang:(a,b)=>off(deg(a.hip,a.an),deg(b.hip,b.an)),ready:v=>v<55,fault:(a,b)=>Math.min(knee(a),knee(b))<140?STRAIGHT:'',draw:['an','kn','hip']},
+long:{lie:1,see:['hip','kn','an'],pick:'both',min:60,rest:'Stand side-on, feet together, hands on blocks or a chair.',go:'Slide one heel forward and one leg back. Hold your lowest.',ang:(a,b)=>off(deg(a.hip,a.an),deg(b.hip,b.an)),ready:v=>v<55,fault:(a,b)=>Math.min(knee(a),knee(b))<130?STRAIGHT:'',draw:['an','kn','hip']},
 knees:{see:['hip','kn'],pick:'both',front:1,min:30,rest:'Sit facing the phone, soles together, knees up.',go:'Let your knees drop. Do not push them. Hold.',ang:(a,b)=>[a,b].reduce((n,s)=>n+45-Math.atan2(s.hip.y-s.kn.y,Math.abs(s.kn.x-s.hip.x))*90/Math.PI,0),ready:v=>v<62,draw:['hip','kn']}};
 
+// What is missing from the picture, in words, so the hint fixes the real problem
+const PART=[['an','feet'],['heel','feet'],['toe','feet'],['wr','hands'],['sh','shoulders'],['kn','knees'],['hip','hips'],['el','elbows']];
+function hint(Q,all,tall){if(!all.length)return'I cannot see you yet. Step into the picture.';const both=Q.pick==='both',S=both?all:[all.reduce((m,s)=>Q.see.filter(n=>s[n].v>.4).length>Q.see.filter(n=>m[n].v>.4).length?s:m)],miss=n=>Q.see.includes(n)&&S.some(s=>s[n].v<=(both?.3:.4)),out=PART.find(([n])=>miss(n)&&S.some(s=>s[n].out)),dim=PART.find(([n])=>miss(n));
+ if(out)return'Your '+out[1]+' are out of the picture. '+(tall&&Q.lie?'Turn the phone on its side.':'Move back a little.');
+ return'Your '+(dim?dim[1]:'legs')+' are hard to see. Try more light, or move so nothing covers them.'}
 // The measuring itself, free of camera and screen so it can be tested with made-up points
 function Reader(kind,names){
- const Q=KIND[kind],both=Q.pick==='both';let phase='find',since=null,hist=[],base=0,track=0,flat=0,near=0,spot=null,side=0,best=0,told='',wrong=null;const out=[];
+ const Q=KIND[kind],both=Q.pick==='both';let phase='find',since=null,hist=[],base=0,track=0,flat=0,near=0,spot=null,side=0,best=0,told='',wrong=null,gone=null,nag=-9e9;const out=[];
  const steady=(a,t,ms)=>{hist.push([t,a]);while(hist.length&&t-hist[0][0]>ms+150)hist.shift();const v=hist.map(h=>h[1]);return t-hist[0][0]>=ms&&v.length>4&&spread(v)<=7?med(v):null};
  const go=(p,say)=>{phase=p;hist=[];since=null;return say};
  return{out,get phase(){return phase},
  // P: 33 points {x,y,v} in pixels, or null. Returns what to show, what to speak and which limbs to draw.
- feed(P,t){if(phase==='done')return{phase,text:'Done.',angle:null,limbs:[],say:''};
-  const all=P?[0,1].map(k=>{const s={k};for(const n in IDX)s[n]=P[IDX[n]+k];s.v=Math.min(...Q.see.map(n=>s[n].v));return s}):[],S=all.filter(s=>s.v>(both?.3:.5)),seen=both?S.length===2:S.length>0;
+ feed(P,t,tall){if(phase==='done')return{phase,text:'Done.',angle:null,limbs:[],say:''};
+  const all=P?[0,1].map(k=>{const s={k};for(const n in IDX)s[n]=P[IDX[n]+k];s.v=Math.min(...Q.see.map(n=>s[n].v));return s}):[],S=all.filter(s=>s.v>(both?.3:.4)),seen=both?S.length===2:S.length>0;
   const r=(text,o={})=>{const say=o.say&&o.say!==told?told=o.say:'';return{phase,text,angle:null,limbs:[],...o,say}};
-  if(!seen){hist=[];since=null;return r(Q.front?'Move back until I can see both legs.':'Move back until I can see your whole side.',{say:phase==='find'?'':'I lost sight of you. Move back into view.'})}
+  if(!seen){gone??=t;if(t-gone<400&&phase!=='find')return r(phase==='go'?Q.go:Q.rest);hist=[];since=null;const h=hint(Q,all,tall),loud=t-gone>1800&&t-nag>7000;if(loud)nag=t;return{...r(h),say:loud?h:''}}gone=null;
   if(phase==='find'){since??=t;if(t-since<900)return r('Hold on, I can see you.');told='';return r(Q.rest,{say:go('rest',(names[side]?names[side]+'. ':'')+Q.rest)})}
   const raw=s=>both?Q.ang(...S):Q.ang(s);
   if(phase==='rest'){
@@ -57,21 +63,37 @@ function Reader(kind,names){
 
 let net=null;const load=()=>net??=(async()=>{const m=await import(LIB+'/vision_bundle.mjs'),f=await m.FilesetResolver.forVisionTasks(LIB+'/wasm'),make=delegate=>m.PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:MODEL,delegate},runningMode:'VIDEO',numPoses:1});try{return await make('GPU')}catch{return make('CPU')}})().catch(e=>{net=null;throw e});
 let end=null;
+// Which way the phone is really held, compared with the way the screen is drawn. They differ when rotation is locked.
+// 0, 90, 180 or 270: how far the picture must turn to stand upright
+let turn=0,heard=false;
+// iPhones report gravity with the opposite sign
+const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const held=e=>{const g=e.accelerationIncludingGravity;if(!g||g.x===null)return;if(!heard){heard=true;dispatchEvent(new Event('resize'))}if(Math.hypot(g.x,g.y)<5)return;const k=ios()?-1:1,a=Math.atan2(k*g.x,k*g.y)*180/Math.PI,now=(screen.orientation?.angle??self.orientation??0);const d=wrap(a-now);if(Math.abs(wrap(d-Math.round(d/90)*90))<30)turn=(Math.round(d/90)*90+360)%360};
+// Points found in the upright picture, put back onto the picture as shown
+const unturn=(p,a,w,h)=>a===90?{x:w-p.y,y:p.x}:a===270?{x:p.y,y:h-p.x}:a===180?{x:w-p.x,y:h-p.y}:p;
+const MAT={90:(w,h)=>[0,-1,1,0,0,w],270:(w,h)=>[0,1,-1,0,h,0],180:(w,h)=>[-1,0,0,-1,w,h]};
 // Opens the camera screen. Resolves with one number per side, or null if it was closed or could not start.
 function measure({kind,names,title,say}){
- const d=$('cam'),v=$('cvid'),cv=$('cov'),g=cv.getContext('2d');let stream=null,raf=0,on=true,facing='user',last=0;
+ const d=$('cam'),v=$('cvid'),cv=$('cov'),g=cv.getContext('2d');let stream=null,raf=0,on=true,pic=null,was='',facing='user',last=0;
  const text=(a,b='')=>{$('ctext').textContent=a;$('cnum').textContent=b};
- const open=async()=>{stream?.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}});if(!on)return stream.getTracks().forEach(t=>t.stop());v.srcObject=stream;$('cview').classList.toggle('mir',facing==='user');await v.play()};
+ const open=async()=>{stream?.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}}});if(!on)return stream.getTracks().forEach(t=>t.stop());const tr=stream.getVideoTracks()[0],z=tr.getCapabilities?.().zoom;if(z&&z.min<1)tr.applyConstraints({advanced:[{zoom:z.min}]}).catch(()=>{});v.srcObject=stream;$('cview').classList.toggle('mir',facing==='user');await v.play()};
  return new Promise(done=>{
-  end=val=>{if(!on)return;on=false;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());v.srcObject=null;if(d.open)d.close();done(val)};
+  turn=0;heard=false;addEventListener('devicemotion',held);
+  // Some phones only share their position after a tap. Without it the button steps through the directions
+  const tb=$('cturn'),show=()=>{tb.hidden=heard||innerWidth>innerHeight||!navigator.maxTouchPoints};tb.onclick=async()=>{let ok=false;try{ok=await self.DeviceMotionEvent?.requestPermission?.()==='granted'}catch{}if(!ok)turn=turn===0?90:turn===90?270:0;tb.textContent=ok?'Following your phone':turn?'Phone is on its side':'Phone is on its side? Tap here'};tb.textContent='Phone is on its side? Tap here';show();addEventListener('resize',show);
+  end=val=>{if(!on)return;on=false;removeEventListener('devicemotion',held);removeEventListener('resize',show);$('cnum').style.transform=$('cnum').style.margin='';cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());v.srcObject=null;if(d.open)d.close();done(val)};
   $('cname').textContent=title;$('cflip').onclick=()=>{facing=facing==='user'?'environment':'user';open().catch(()=>text('That camera is not available.'))};text('Starting the camera');d.showModal();
   (async()=>{
    if(!navigator.mediaDevices?.getUserMedia)throw{name:'None'};
    await open();if(!on)return;text('Getting the body tracker ready. The first time takes a moment.');const lm=await load();if(!on)return;
-   const R=Reader(kind,names);say('Stand the phone upright, two to three metres away, at hip height. '+(KIND[kind].front?'Face it.':'Turn your side to it.'));
-   const loop=now=>{if(!on)return;raf=requestAnimationFrame(loop);if(now-last<60||v.readyState<2)return;last=now;const w=v.videoWidth,h=v.videoHeight,L=lm.detectForVideo(v,now).landmarks[0],P=L&&L.map(p=>({x:p.x*w,y:p.y*h,v:p.x<-.02||p.x>1.02||p.y<-.02||p.y>1.02?0:p.visibility??1})),r=R.feed(P,now);
-    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.clearRect(0,0,w,h);if(r.limbs.length){g.lineWidth=h/90;g.lineCap=g.lineJoin='round';g.strokeStyle=r.best?'#2fd0ae':'#ffb44a';for(const q of r.limbs){const pts=KIND[kind].draw.map(n=>q[n]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.fillStyle='#fff';for(const p of pts){g.beginPath();g.arc(p.x,p.y,h/70,0,7);g.fill()}}}
+   let R=Reader(kind,names);say((KIND[kind].lie?'Stand the phone on its side, two to three metres away, at about the height of your hips. ':'Stand the phone upright, two to three metres away, at hip height. ')+(KIND[kind].front?'Face it.':'Turn your side to it.'));
+   const loop=now=>{if(!on)return;raf=requestAnimationFrame(loop);if(now-last<60||v.readyState<2)return;last=now;const w=v.videoWidth,h=v.videoHeight,a=facing==='user'?(360-turn)%360:turn,W=a%180?h:w,H=a%180?w:h;let src=v;
+    if(a){pic??=document.createElement('canvas');if(pic.width!==W||pic.height!==H){pic.width=W;pic.height=H}const q=pic.getContext('2d');q.setTransform(...MAT[a](w,h));q.drawImage(v,0,0,w,h);src=pic}
+    // Turning the phone moves every line, so start again
+    const way=W+'x'+H+a;if(was&&way!==was&&R.phase!=='find')R=Reader(kind,names);was=way;$('cnum').style.margin=turn%180?'34px 0':'';$('cnum').style.transform=turn?'rotate('+(turn===90?90:turn===270?-90:180)+'deg)':'';
+    const L=lm.detectForVideo(src,now).landmarks[0],P=L&&L.map(p=>{const out=p.x<-.02||p.x>1.02||p.y<-.02||p.y>1.02;return{x:p.x*W,y:p.y*H,out,v:out?0:p.visibility??1}}),r=R.feed(P,now,H>W);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.clearRect(0,0,w,h);if(r.limbs.length){g.lineWidth=h/90;g.lineCap=g.lineJoin='round';g.strokeStyle=r.best?'#2fd0ae':'#ffb44a';for(const q of r.limbs){const pts=KIND[kind].draw.map(n=>unturn(q[n],a,w,h));g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.fillStyle='#fff';for(const p of pts){g.beginPath();g.arc(p.x,p.y,h/70,0,7);g.fill()}}}
     text(r.text,r.angle===null?'':Math.round(r.best||r.angle)+'°');if(r.say)say(r.say);if(r.phase==='done')end(R.out)};
    raf=requestAnimationFrame(loop)})().catch(e=>{stream?.getTracks().forEach(t=>t.stop());if(on)text(e?.name==='NotAllowedError'?'The camera is blocked. Allow it in your browser settings, or close this and type your number.':e?.name==='None'||e?.name==='NotFoundError'?'No camera found here. Close this and type your number.':'The body tracker could not load. It needs a connection the first time. Close this and type your number.')})})}
 addEventListener('DOMContentLoaded',()=>{$('cam')?.addEventListener('close',()=>{if(!$('cam').open)end?.(null)})});
-return{measure,Reader,load,KIND}})();
+return{measure,Reader,load,KIND,hint,unturn,MAT}})();
