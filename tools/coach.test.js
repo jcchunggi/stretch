@@ -1,4 +1,4 @@
-const fs=require('fs'),vm=require('vm'),D=__dirname+'/../';const src=fs.readFileSync(D+'data.js','utf8')+'\n'+fs.readFileSync(D+'coach.js','utf8')+'\nself.D={EX,ROUTINES,AREAS,TESTS,PARTS,SKILLS,SPORTS,METHODS,HABITS,KIT,USE};';const self={};vm.runInNewContext(src,{self,Date,Math,Object,Array,Set,console});const{D:d,Coach}=self;
+const fs=require('fs'),vm=require('vm'),D=__dirname+'/../';const src=fs.readFileSync(D+'data.js','utf8')+'\n'+fs.readFileSync(D+'coach.js','utf8')+'\nself.D={EX,ROUTINES,AREAS,TESTS,PARTS,SKILLS,SPORTS,METHODS,HABITS,KIT,USE,WHY};';const self={};vm.runInNewContext(src,{self,Date,Math,Object,Array,Set,console});const{D:d,Coach}=self;
 let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}};const rig=fs.readFileSync(D+'body-rig.js','utf8');
 for(const k in d.EX)ok(new RegExp('\\n'+k+':\\{(top|high|cam)').test(rig),'pose '+k);
 for(const k in d.ROUTINES)for(const[e]of d.ROUTINES[k].e)ok(d.EX[e],k+' '+e);
@@ -30,6 +30,8 @@ for(const g in N){const[t0,nt,glide,part]=N[g],go=v=>{const m=me(),c=Coach(m,{sp
    for(const id of p.ids){const w=c.way(id);ok(w&&have(w.k)&&(!w.hard||have(d.EX[id].need)),key+' needs a missing item: '+id+' '+bits)}for(const s of p.T.steps)ok(s.x.pose&&!/undefined/.test(s.say||''),key+' step '+s.x.id)}}
  for(const id in d.EX){ok(hasPose(id),'picture '+id);for(const o of d.USE[id]||[])ok(hasPose(id+'_'+(o.k||'none')),'picture '+id+'_'+(o.k||'none'))}
  const m=me();m.kit={block:1};m.use={pike:'base'};const c=Coach(m,{sport:[]});ok(c.using('pike').pose==='pike','own choice wins');m.use={};ok(c.using('pike').pose==='pike_block','item used by itself');m.kit={weight:1};ok(c.using('pike').pose==='pike','a weight waits to be chosen');m.use={pike:'weight'};ok(c.using('pike').pose==='pike_weight','chosen weight')}
+// Every item option says why, and every weight says who should wait
+for(const id in d.USE)for(const o of d.USE[id]){ok(o.w?.length>30,'no reason: '+id+' '+(o.k||'none'));if(o.k==='weight')ok(/Wait (if|until)/.test(o.w),'no caution: '+id)}for(const id in d.EX)if(d.EX[id].need)ok(d.WHY[id]?.length>30,'no reason: '+id);ok(/Wait if/.test(d.WHY.er),'er caution');
 // The flexibility meter moves with measured angles only
 {const m=me(),c=Coach(m,{sport:[]}),t='toe',R=(...v)=>v.map(([x,by],i)=>({d:'2027-01-0'+(i+1),v:[x],...(by&&{by})}));ok(c.meter()===null,'empty before a test');
  m.tests[t]=R([70]);const s0=c.meter().score;ok(c.meter().gain===0,'start');m.tests[t]=R([70],[76]);ok(c.meter().score===s0&&!c.meter().gain,'6 degrees is noise');m.tests[t]=R([70],[76],[79]);ok(c.meter().rows[0].gain===9&&c.meter().score>s0,'slow gains add up');
