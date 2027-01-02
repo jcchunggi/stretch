@@ -92,6 +92,67 @@ weight:{n:'Dumbbell or kettlebell',w:'a weight',a:'Makes strong stretches harder
 bar:{n:'Pull-up bar',w:'a bar',a:'For hanging'}};
 // Versions of a stretch. k = the item it uses, or '' for doing it without the item it normally needs.
 // A version with an item is used by itself when the person has that item, unless hard is set: those wait to be chosen.
+// Three levels of each stretch, picked by the test that shows the same range: [tests, easier, harder, way to do it when harder, when easier].
+// A stretch that is not here is gentle enough to be the same for everyone
+const LEVELS={
+calf:[["wall"],"Take a shorter step back and lean only until you feel a light pull.","Step further back and keep the heel heavy as you lean in."],
+ankle:[["wall"],"Start with your toes closer to the wall. Heel stays down.","Start with your toes further from the wall. Heel stays down."],
+tib:[["wall"],"Stand closer to the wall and lift only as high as is easy.","Step your feet further from the wall and lower slowly."],
+ham:[["pull"],"Use a lower step and bend the knee a little.","Keep the knee locked and bring your chest further forward."],
+pike:[["toe"],"Bend your knees a little and stop at a light pull.","Knees locked. Let your hands sink lower as you breathe out.","base"],
+legraise:[["pull"],"Bend the lower leg with that foot flat. Raise the other only to a light pull.","Keep both legs straight and draw the raised leg closer."],
+sfold:[["toe"],"Bend your knees a little and go only as far as your back stays long.","Knees straight. Bring your chest towards your thighs.","base"],
+kham:[["pull"],"Bend the front knee a little and stay more upright.","Straighten the front knee and bring your chest lower."],
+wfold:[["toe"],"Bend your knees and rest your hands on your shins or a chair.","Straighten your knees and bring your head closer to the floor."],
+onefold:[["toe"],"Bend the long leg a little and rest your hands on that shin.","Hold the foot and bring your chest towards your thigh."],
+dog:[["pull","over"],"Keep your knees well bent and your back long.","Straighten your knees and press your heels down.","base"],
+lift:[["lift"],"Lift one heel at a time.","Move your hands closer to your knees."],
+slift:[["lift","panc"],"Lift one heel at a time.","Move your hands further forward."],
+couch:[["flex"],"Move your knee away from the wall and lean forward, hands on your front thigh.","Bring your knee close to the wall and sit tall."],
+lunge:[["flex"],"Take a shorter stance and only tuck your hips under.","Take a longer stance and let your hips sink lower."],
+lizard:[["flex","fly"],"Keep your hips high and your hands on something raised.","Lower onto your forearms if your back stays long."],
+quad:[["flex"],"Hold your ankle only as close as is easy. Knees can be a little apart.","Keep your knees together and press your hips gently forward."],
+split:[["flex"],"Lower only halfway and keep a wall within reach.","Lower until your back knee almost touches the floor."],
+fsplit:[["fsplit"],"Keep your hips high and most of your weight in your hands.","Take weight off your hands and square your hips."],
+fly:[["fly"],"Move your feet further from you and press very gently.","Bring your heels closer and sit tall as your knees drop."],
+rbfly:[["fly"],"Slide your feet further away and support your knees.","Bring your heels closer to your hips.","base"],
+frog:[["fly"],"Keep your knees closer together and your hips forward.","Move your knees wider and sit further back."],
+pigeon:[["fly"],"Bring your front heel close to your hip and stay upright on your hands.","Lower your chest over the shin. Keep your hips level.","base"],
+fig4:[["fly"],"Keep the lower foot on the floor and just let the knee open.","Draw the leg closer while your tailbone stays down."],
+ninety:[["fly"],"Stay tall with your hands behind you for support.","Bring your chest over the shin with a long back.","base"],
+chairfour:[["fly"],"Just sit tall. Leave out the forward lean.","Tip further forward with a long back."],
+baby:[["fly"],"Hold behind your thighs instead of your feet.","Hold your feet and draw your knees closer to the floor."],
+pan:[["panc"],"Bring your legs closer together, bend your knees and lean only a little.","Open your legs wider and reach your chest forward.","none"],
+tri:[["strad"],"Keep your feet closer together and lean on the support.","Slide your feet wider. Stop while you can still squeeze back.","block"],
+horse:[["strad"],"Sink only halfway and keep a chair within reach.","Sink until your thighs are level with the floor."],
+cossack:[["strad","squat"],"Sink only halfway and keep a chair within reach.","Sink all the way down with the heel flat."],
+dsquat:[["squat"],"Sit only as low as your heels stay down. Keep a chair within reach.","Sit right down and shift gently from side to side.","base"],
+hsquat:[["squat"],"Sink only halfway and keep a chair within reach.","Sink as low as you can with a tall chest."],
+pec:[["over","ext"],"Put your elbow a little below the shoulder and turn only slightly.","Step further through and turn your chest away."],
+lat:[["over"],"Kneel closer to the bench and sink only a little.","Kneel further back and let your chest sink below your elbows."],
+pup:[["over"],"Keep your hands closer to you and sink only a little.","Straighten your arms and bring your chest close to the floor."],
+child:[["over"],"Keep your arms bent or rest them by your sides.","Walk your hands further forward and press your armpits down."],
+hang:[["over"],"Keep most of your weight on your feet.","Take more weight off your feet. Keep your shoulders comfortable."],
+trap:[["over"],"No weight. Lift only as high as you can without shrugging.","Lift higher and pause longer at the top."],
+dowel:[["rotate"],"Keep your elbow lower and move the stick only a little.","Keep your elbow level with the shoulder and go a little further."],
+er:[["rotate"],"Make the movement smaller and slower.","Lower for four seconds and go through your full range.",null,"none"],
+cross:[["rotate"],"Keep the arm lower and pull lightly.","Draw the arm closer. Keep the shoulder blade down."],
+tricep:[["over","rotate"],"Keep the pull light and stop before your ribs lift.","Reach further down your back. Keep your ribs down."],
+open:[["ext"],"Keep your hands low and lift your chest only a little.","Straighten your arms and lift your hands away from you."],
+sitext:[["ext"],"Keep your hands close to your hips and bend your elbows a little.","Slide your hips further from your hands. Keep your chest up."],
+extlift:[["ext"],"Lift only a little way and stay tall.","Lift higher and hold each rep. Do not lean forward."],
+rtable:[["ext"],"Lift your hips only halfway.","Lift your hips level and squeeze your glutes at the top."],
+cobra:[["press"],"Stay low on your forearms.","Press higher while your hips stay heavy."],
+bridge:[["bridge"],"Stay with the hip bridge until your test improves.","Straighten your arms and push your chest past your hands."],
+gbridge:[["flex"],"Lift only as high as your ribs stay down.","Squeeze for longer at the top. Keep your hips level."],
+legglide:[["nsci"],"Make the movement smaller. Stay below any pull.",""],
+floss:[["nsci"],"Make the movement smaller. Stay below any pull.",""],
+femglide:[["nfem"],"Make the movement smaller. Stay below any pull.",""],
+armglide:[["narm"],"Make the movement smaller. Stay below any pull.",""]};
+// Too much for someone at the easier level, so they get this instead
+const EASE={bridge:'gbridge',lizard:'lunge',pigeon:'fig4'};
+// Shown at full depth even when easier, because halfway is not a real position or would hover above the support
+const WHOLE=['quad','cross','tricep','hang','legglide','floss','femglide','armglide','pike_block','dsquat_block','rbfly_cushion','child_cushion'];
 // Why a stretch is written with the item it needs
 const WHY={"ham":"The chair raises your leg, so you can tip from the hips without reaching for the floor.",
 "lat":"The bench holds your elbows still, so your chest can sink and stretch the sides of your back.",
