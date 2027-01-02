@@ -9,9 +9,9 @@ console.log(V.length,'voices,',all,'recordings,',bad?bad+' FAILED':'all passed')
 // Whole sessions in every voice: the name and the side are always said before the start, and nothing else is lost
 {const{data:d,Coach}=lines,src=fs.readFileSync(D+'app.js','utf8'),fit=new Function('return '+src.match(/const fit=(.*);\n/)[1])(),miss={};let said=0;
 for(const v of V){const at=L[v].at,len=s=>(at[s]||at[s+'.'])[2]/6000,sum=S=>S.reduce((a,s)=>a+len(s),0);
- for(const full of[0,1]){const m={ready:10,own:[],avoid:{},prog:null,use:{},tests:{},kit:Object.fromEntries(Object.keys(d.KIT).map(k=>[k,full]))},c=Coach(m,{sport:[]});
- for(const r of[...Object.keys(d.ROUTINES),...Object.keys(d.SKILLS).map(g=>'sk-'+g+'@25')]){const S=c.plan(r).T.steps;let carry=[];S.forEach((s,i)=>{const go=i&&S[i-1].k==='rest'&&s.k==='work',more=go?carry:[];carry=[];if(!s.say&&!more.length)return;let j=i+1;while(S[j]&&!S[j].say&&S[j-1].k!=='rest')j++;const left=S[j-1].at+S[j-1].d-s.at-(go?.55:0),own=lines.cut(s.say||'');let q=own.length?own:more;
+ for(const full of[0,1]){const m={ready:full?10:5,own:[],avoid:{},prog:null,use:{},tests:{},kit:Object.fromEntries(Object.keys(d.KIT).map(k=>[k,full]))},c=Coach(m,{sport:[]});
+ for(const r of[...Object.keys(d.ROUTINES),...Object.keys(d.SKILLS).map(g=>'sk-'+g+'@25')]){const S=c.plan(r).T.steps;let carry=[];S.forEach((s,i)=>{const go=i&&S[i-1].k==='rest'&&s.k==='work',more=go?carry:[];carry=[];if(!s.say&&!more.length)return;let j=i+1;while(S[j]&&!S[j].say&&S[j-1].k!=='rest')j++;const left=(s.tens?s.d-10:S[j-1].at+S[j-1].d-s.at)-(go?.55:0),own=lines.cut(s.say||'');let q=own.length?own:more;
   if(own.length&&more.length){if(sum([...more,...own])<=left)q=[...more,...own];else miss[r+': '+more.join(' ')]=v}
-  const[now,rest]=fit(q,len,left);said++;if(s.k==='rest'){carry=rest;if(s.side&&/first/.test(s.say))ok(now.some(x=>/first/.test(x)),v+' side not said in '+r+': '+s.say)}else if(rest.length)miss[r+': '+rest.join(' ')]=v})}}}
+  const[now,rest]=fit(q,len,left);said++;if(s.k==='rest'){carry=rest;if(s.side&&/first/.test(s.say))ok(now.some(x=>/first/.test(x)),v+' side not said in '+r+': '+s.say);if(/Switch/.test(s.say))ok(!rest.length,v+' switch cut in '+r+': '+s.say)}else if(rest.length)miss[r+': '+rest.join(' ')]=v})}}}
 const M=Object.keys(miss);console.log(said,'moments spoken,',M.length,'with a sentence left to the screen');M.slice(0,12).forEach(x=>console.log('  '+x));ok(M.length<=4,'too many lost sentences')}
 if(bad)process.exitCode=1;

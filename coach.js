@@ -3,7 +3,8 @@
 self.Coach=(me,st,now=()=>new Date())=>{
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const back=n=>{const d=now();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-n)},age=s=>{const[y,m,a]=s.split('-').map(Number);return Math.round((back(0)-new Date(y,m-1,a))/864e5)},dow=()=>(now().getDay()+6)%7;
-const SIDE=x=>['side','neck','ctwist','stwist','thread'].includes(x.id)?'side':/arm/.test(x.d||'')||['tricep','wrist','scratch'].includes(x.id)?'arm':'leg';
+// Sides. SIDE is what changes over, sideOf names the exact limb and place the picture shows, such as "Left knee down"
+const SIDE=x=>['neck','ctwist','stwist'].includes(x.id)?'side':['pec','dowel','trap','cross','er','tricep','armglide','wrist','side','thread'].includes(x.id)?'arm':'leg',sidesOf=x=>x.g?.two?['Left ','Right '].map(s=>s+(x.lead||SIDE(x))):[''];
 
 // ---------- what the person has. me.kit = {item:1 or 0}. me.use = {stretch: 'base', 'none' or an item}, their own choice for one stretch
 const has=k=>!!(me.kit?.[k]??KIT[k].on);
@@ -18,16 +19,21 @@ function grade(id){const v=LEVELS[id];if(!v)return 1;const own=me.lvl?.[id];if(o
 const auto=id=>{const s=LEVELS[id][0].filter(t=>latest(t)).map(t=>rate(t,worst(t,latest(t))));return s.length?(m=>m<3.3?0:m<GOOD?1:2)(Math.min(...s)):0};
 const PARTS_ALARM=ts=>ts.some(t=>TESTS[t].feel&&latest(t)&&worst(t,latest(t))===0);
 // The stretch as this person does it: name, cue and picture follow the chosen item
-function using(id){const o=way(id),x=EX[id],lv=LEVELS[id]?grade(id):1,tip=lv===1||!LEVELS[id][lv?2:1]?'':(lv?'Harder':'Easier')+' version. '+LEVELS[id][lv?2:1],deep=lv===0&&!WHOLE.includes(id)&&!WHOLE.includes(id+'_'+o?.key)?.65:1;return{...x,id,lv,tip,deep,...(!o||o.key==='base'?{pose:id}:{n:o.n||x.n,c:o.c,pose:id+'_'+o.key})}}
+function using(id){const o=way(id),x=EX[id],lv=LEVELS[id]?grade(id):1,go=(o?.m||[LEVELS[id]?.[1],x.go,LEVELS[id]?.[2]])[lv]||x.go,c=(o&&o.key!=='base'&&o.c||x.c)+(go?' '+go:''),deep=lv===0&&!WHOLE.includes(id)&&!WHOLE.includes(id+'_'+o?.key)?.65:1;return{...x,id,lv,c,deep,...(!o||o.key==='base'?{pose:id}:{n:o.n||x.n,pose:id+'_'+o.key})}}
 const kitOf=ids=>Object.keys(KIT).filter(k=>ids.some(id=>ways(id).some(o=>o.k===k)));
 
 // ---------- timelines: a list of timed steps, whatever they came from
+const COUNT=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 function timeline(){const T={steps:[],parts:[],T:0};T.part=id=>T.parts.push({id,at:T.T});T.add=o=>{o.at=T.T;T.T+=o.d;o.p=T.parts.length-1;T.steps.push(o)};
  // One set is several motions. Each motion knows when its set began and how long it lasts, so the timer can show the whole set
  T.set=f=>{const n=T.steps.length,from=T.T;f();for(const s of T.steps.slice(n)){s.setAt=from;s.setD=T.T-from}};T.setLen=id=>{const s=T.steps.find(s=>s.x.id===id&&s.k==='work');return s?Math.round(s.setD||s.d):0};return T}
-function held(T,id,secs){const x=using(id),loop=x.loop||x.g.rep&&(x.g.rep[0]+x.g.rep[1]+x.g.rep[2])/2,sides=x.g.two?['Left '+SIDE(x),'Right '+SIDE(x)]:[''],turn='Switch '+SIDE(x)+'s';T.part(id);
- sides.forEach((side,i)=>{T.add({k:'rest',x,side,d:me.ready,act:i?turn:'Get ready',say:i?turn+'.':`${x.n}. ${side?side+' first. ':''}${x.c}`});
-  T.add({k:'work',x,side,d:secs,act:loop?'Keep moving':'Hold and breathe',loop,a:0,b:1,say:!i&&x.tip||(loop?'Go':''),half:secs>=40&&!loop})})}
+// Every session is spoken in the same order, and the words match the screen:
+// name, side, how. Then the start word. "Ten seconds left" in every timed stretch of 30 seconds or more. Then how to finish, and what is next.
+// With only 5 seconds to change, it skips how to finish, so the name and side are always heard in time
+const first=side=>side?side+' first. ':'',leave=(T,d)=>{const s=T.steps.at(-1);return!s||s.k!=='work'||d<10?'':s.loop?'Stop there. ':'Come out slowly. '};
+function held(T,id,secs){const x=using(id),loop=x.loop||x.g.rep&&(x.g.rep[0]+x.g.rep[1]+x.g.rep[2])/2,sides=sidesOf(x),turn='Switch '+SIDE(x)+'s';T.part(id);
+ sides.forEach((side,i)=>{T.add({k:'rest',x,side,d:me.ready,act:i?turn:'Get ready',say:leave(T,me.ready)+(i?`${turn}. ${side}.`:`${x.n}. ${first(side)}${x.c}`)});
+  T.add({k:'work',x,side,d:secs,act:loop?'Keep moving':'Hold and breathe',loop,a:0,b:1,say:loop?'Start moving.':'Hold and breathe.',tens:secs>=30})})}
 // Swapped stretches appear once, but a routine may repeat one on purpose
 const fitAll=e=>{const out=[];for(const[id,s]of e){const f=fit(id);if(f!==id&&[...out,...e].some(y=>y[0]===f))continue;out.push([f,s])}return out};
 const quick=e=>{const T=timeline();e.forEach(([id,s])=>held(T,id,s||EX[id].g.hold||40));return T};
@@ -38,12 +44,12 @@ const quick=e=>{const T=timeline();e.forEach(([id,s])=>held(T,id,s||EX[id].g.hol
 function stack({open,pair,soft,cap,warm,rest,plus,dose={},more={}}){const T=timeline(),upOf=e=>soft?-1:grade(e)-1,less=e=>soft||EX[e].kind==='Resisted'?Math.min(0,upOf(e)):0,order=[],sets=e=>dose[e]?.[0]||Math.max(1,Math.min(cap,EX[e].g.s+less(e)+(e===plus?1:0)))+(more[e]||0);T.sets=sets;
  warm.forEach(([id,s])=>held(T,id,s));for(const e of open)for(let j=1;j<=sets(e);j++)order.push([e,j]);
  for(let j=1;j<=Math.max(...pair.map(sets));j++)for(const e of pair)if(j<=sets(e))order.push([e,j,1]);
- const seen={};for(const[e,j,pr]of order){const x=using(e),g=x.g,up=upOf(e),sides=g.two?['Left '+SIDE(x),'Right '+SIDE(x)]:[''],turn='Switch '+SIDE(x)+'s';if(T.parts.at(-1)?.id!==e)T.part(e);
-  sides.forEach((side,i)=>{const o={x,set:j,sets:sets(e),side},fresh=!seen[e]&&!i;T.add({...o,k:'rest',d:i?me.ready:Math.max(me.ready,fresh?20:pr?30:rest),act:i?turn:fresh?'Get ready':'Rest',say:i?turn+'.':fresh?`${x.n}. ${side?side+' first. ':''}${x.c}${x.tip?' '+x.tip:''}`:`Rest. Set ${j} next.`});
-   T.set(()=>{if(g.cr){const n=Math.max(3,g.cr+(soft?-2:0)),push=up>0?8:5;T.add({...o,k:'work',d:g.set||6,act:g.set?'Settle and breathe':'Ease in',ph:0,a:0,b:.45,say:g.set?'Settle in and breathe out slowly.':'Ease in'});
-    for(let r=1;r<=n;r++){const p=.45+.55*(r-1)/n;T.add({...o,k:'work',d:push,act:'Push gently',ph:1,rep:r,reps:n,a:p,b:p,say:'Push'});T.add({...o,k:'work',d:10,act:'Relax deeper',ph:2,rep:r,reps:n,a:p,b:p+.55/n,say:r===1?'Relax, a little deeper':'Relax'})}}
-   else if(g.rep){const n=g.r+(up<0?less(e):up)*2;for(let r=1;r<=n;r++)[g.rep[0],r===n&&g.last||g.rep[1],g.rep[2]].forEach((d,q)=>T.add({...o,k:'work',d,act:g.w[q],ph:q,rep:r,reps:n,a:q?1:0,b:q<2?1:0,say:r===1?g.w[q]:!q&&r===n?'Last one':''}))}
-   else T.add({...o,k:'work',d:dose[e]?.[1]||g.hold+(up<0?less(e):up)*10,act:'Hold and breathe',ph:0,a:0,b:1,say:'Hold, and keep breathing',half:1})})});seen[e]=1}
+ const seen={};for(const[e,j,pr]of order){const x=using(e),g=x.g,up=upOf(e),sides=sidesOf(x),turn='Switch '+SIDE(x)+'s';if(T.parts.at(-1)?.id!==e)T.part(e);
+  sides.forEach((side,i)=>{const o={x,set:j,sets:sets(e),side},fresh=!seen[e]&&!i;T.add({...o,k:'rest',d:i?me.ready:Math.max(me.ready,fresh?20:pr?30:rest),act:i?turn:fresh?'Get ready':'Rest',say:leave(T,i?me.ready:20)+(i?`${turn}. ${side}.`:fresh?`${x.n}. ${first(side)}${x.c}`:`Rest. Set ${j} of ${sets(e)}. ${x.n}. ${first(side)}`.trim())});
+   T.set(()=>{if(g.cr){const n=Math.max(3,g.cr+(soft?-2:0)),push=up>0?8:5;T.add({...o,k:'work',d:g.set||6,act:'Ease into the stretch',ph:0,a:0,b:.45,say:'Ease into the stretch.'});
+    for(let r=1;r<=n;r++){const p=.45+.55*(r-1)/n;T.add({...o,k:'work',d:push,act:x.push,tone:'start',ph:1,rep:r,reps:n,a:p,b:p,say:(r===n?'Last one. ':'')+x.push+'.'});T.add({...o,k:'work',d:10,act:'Relax and sink deeper',tone:'end',ph:2,rep:r,reps:n,a:p,b:p+.55/n,say:'Relax and sink deeper.'})}}
+   else if(g.rep){const n=g.r+(up<0?less(e):up)*2;for(let r=1;r<=n;r++)[g.rep[0],r===n&&g.last||g.rep[1],g.rep[2]].forEach((d,q)=>T.add({...o,k:'work',d,act:g.w[q],ph:q,rep:r,reps:n,a:q?1:0,b:q<2?1:0,say:r===1?g.w[q]+'.':q?'':r===n?'Last one.':COUNT[r]+'.'}))}
+   else T.add({...o,k:'work',d:dose[e]?.[1]||g.hold+(up<0?less(e):up)*10,act:'Hold and breathe',ph:0,a:0,b:1,say:'Hold and breathe.',tens:1})})});seen[e]=1}
  return T}
 
 // ---------- results. Each is {d, v:[left,right] or [value]}. The stiffer side decides.
@@ -123,4 +129,4 @@ function agenda(){const p=me.prog,t=dow(),W=thisWeek(),did=p.hist.filter(h=>h.d=
  if(lightLeft>0&&p.free.includes(t))return{...light,tip:since(t)===1&&hardLeft>0?'You had sport yesterday, so today is easy. His method never puts a hard session the day after.':''};
  const nx=[1,2,3,4,5,6,7].find(i=>days.includes((t+i)%7));return{kind:'rest',next:nx}}
 function feedback(x){const p=me.prog;if(x==='easy')p.adj=Math.min(1,(p.adj||0)+1);if(x==='hard')p.adj=Math.max(-1,(p.adj||0)-1)}
-return{grade,auto,meter,has,ways,way,using,able,fit,ymd,back,age,dow,timeline,quick,worst,latest,pass,rate,scale,partsOf,alarm,stage,skillScore,stuck,due,paused,plan,since,hardDays,lightDays,thisWeek,agenda,nextGoal,lightKey,feedback,load,dosed,muscles,counts,DOSE,WEEK,GOOD}};
+return{sidesOf,COUNT,grade,auto,meter,has,ways,way,using,able,fit,ymd,back,age,dow,timeline,quick,worst,latest,pass,rate,scale,partsOf,alarm,stage,skillScore,stuck,due,paused,plan,since,hardDays,lightDays,thisWeek,agenda,nextGoal,lightKey,feedback,load,dosed,muscles,counts,DOSE,WEEK,GOOD}};
