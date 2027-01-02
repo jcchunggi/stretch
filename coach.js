@@ -7,6 +7,7 @@ const back=n=>{const d=now();return new Date(d.getFullYear(),d.getMonth(),d.getD
 const SIDE=x=>['neck','ctwist','stwist'].includes(x.id)?'side':['pec','dowel','trap','cross','er','tricep','armglide','wrist','side','thread'].includes(x.id)?'arm':'leg',sidesOf=x=>x.g?.two?['Left ','Right '].map(s=>s+(x.lead||SIDE(x))):[''];
 
 // ---------- what the person has. me.kit = {item:1 or 0}. me.use = {stretch: 'base', 'none' or an item}, their own choice for one stretch
+const low=s=>s[0].toLowerCase()+s.slice(1);
 const has=k=>!!(me.kit?.[k]??KIT[k].on);
 // Every way to do a stretch: as written, then with each item, then without the item it needs
 const ways=id=>{const x=EX[id];return[{key:'base',k:x.need||''},...(USE[id]||[]).map(o=>({...o,key:o.k||'none'}))]};
@@ -41,15 +42,20 @@ const quick=e=>{const T=timeline();e.forEach(([id,s])=>held(T,id,s||EX[id].g.hol
 // dose = {id:[sets, seconds]} fixes the amount. more = {id: extra sets}
 // soft = lighter than usual for everyone: only keeping a skill, or a nerve that needs a physio first.
 // Easier means a gentler position and less strength work, never less stretching time: stiffer people gain the most from that time
-function stack({open,pair,soft,cap,warm,rest,plus,dose={},more={}}){const T=timeline(),upOf=e=>soft?-1:grade(e)-1,less=e=>soft||EX[e].kind==='Resisted'?Math.min(0,upOf(e)):0,order=[],sets=e=>dose[e]?.[0]||Math.max(1,Math.min(cap,EX[e].g.s+less(e)+(e===plus?1:0)))+(more[e]||0);T.sets=sets;
+const upOf=(e,soft)=>soft?-1:grade(e)-1,lessOf=(e,soft)=>soft||EX[e].kind==='Resisted'?Math.min(0,upOf(e,soft)):0;
+// How much one set is at this person's level. The session and the stretch's own page both read it here
+function amount(e,soft){const g=EX[e].g,up=upOf(e,soft),by=up<0?lessOf(e,soft):up;return g.cr?{settle:g.set||6,cr:Math.max(3,g.cr+(soft?-2:0)),push:up>0?8:5}:g.rep?{reps:g.r+by*2}:{hold:g.hold+by*10}}
+function dose(id){const x=using(id),g=x.g,a=amount(id),n=Math.max(1,g.s+lessOf(id)),per=g.two?' per '+SIDE(x):'',sets=n===1?'1 set':n+' sets',s=q=>q+' second'+(q===1?'':'s');
+ return(x.loop?`Keep moving for ${s(g.hold)}${per}.`:a.cr?`${sets}${per}. Ease in for ${s(a.settle)}, then ${a.cr} rounds. Push for ${s(a.push)}, then sink for 10 seconds.`:a.reps?`${sets} of ${a.reps}${per}.${g.rep[1]>1?` Hold each one for ${s(g.rep[1])}.`:''}${g.last?` Hold the last one for ${s(g.last)}.`:''}`:`${n===1?'Hold':n+' holds of'} ${n===1?'for ':''}${s(a.hold)}${per}.`)+(x.start&&way(id)?.key!=='none'?' '+x.start:'')}
+function stack({open,pair,soft,cap,warm,rest,plus,dose={},more={}}){const T=timeline(),less=e=>lessOf(e,soft),order=[],sets=e=>dose[e]?.[0]||Math.max(1,Math.min(cap,EX[e].g.s+less(e)+(e===plus?1:0))+(more[e]||0));T.sets=sets;
  warm.forEach(([id,s])=>held(T,id,s));for(const e of open)for(let j=1;j<=sets(e);j++)order.push([e,j]);
  for(let j=1;j<=Math.max(...pair.map(sets));j++)for(const e of pair)if(j<=sets(e))order.push([e,j,1]);
- const seen={};for(const[e,j,pr]of order){const x=using(e),g=x.g,up=upOf(e),sides=sidesOf(x),turn='Switch '+SIDE(x)+'s';if(T.parts.at(-1)?.id!==e)T.part(e);
+ const seen={};for(const[e,j,pr]of order){const x=using(e),g=x.g,am=amount(e,soft),sides=sidesOf(x),turn='Switch '+SIDE(x)+'s';if(T.parts.at(-1)?.id!==e)T.part(e);
   sides.forEach((side,i)=>{const o={x,set:j,sets:sets(e),side},fresh=!seen[e]&&!i;T.add({...o,k:'rest',d:i?me.ready:Math.max(me.ready,fresh?20:pr?30:rest),act:i?turn:fresh?'Get ready':'Rest',say:leave(T,i?me.ready:20)+(i?`${turn}. ${side}.`:fresh?`${x.n}. ${first(side)}${x.c}`:`Rest. Set ${j} of ${sets(e)}. ${x.n}. ${first(side)}`.trim())});
-   T.set(()=>{if(g.cr){const n=Math.max(3,g.cr+(soft?-2:0)),push=up>0?8:5;T.add({...o,k:'work',d:g.set||6,act:'Ease into the stretch',ph:0,a:0,b:.45,say:'Ease into the stretch.'});
+   T.set(()=>{if(g.cr){const n=am.cr,push=am.push;T.add({...o,k:'work',d:am.settle,act:'Ease into the stretch',ph:0,a:0,b:.45,say:'Ease into the stretch.'});
     for(let r=1;r<=n;r++){const p=.45+.55*(r-1)/n;T.add({...o,k:'work',d:push,act:x.push,tone:'start',ph:1,rep:r,reps:n,a:p,b:p,say:(r===n?'Last one. ':'')+x.push+'.'});T.add({...o,k:'work',d:10,act:'Relax and sink deeper',tone:'end',ph:2,rep:r,reps:n,a:p,b:p+.55/n,say:'Relax and sink deeper.'})}}
-   else if(g.rep){const n=g.r+(up<0?less(e):up)*2;for(let r=1;r<=n;r++)[g.rep[0],r===n&&g.last||g.rep[1],g.rep[2]].forEach((d,q)=>T.add({...o,k:'work',d,act:g.w[q],ph:q,rep:r,reps:n,a:q?1:0,b:q<2?1:0,say:r===1?g.w[q]+'.':q?'':r===n?'Last one.':COUNT[r]+'.'}))}
-   else T.add({...o,k:'work',d:dose[e]?.[1]||g.hold+(up<0?less(e):up)*10,act:'Hold and breathe',ph:0,a:0,b:1,say:'Hold and breathe.',tens:1})})});seen[e]=1}
+   else if(g.rep){const n=am.reps;for(let r=1;r<=n;r++)[g.rep[0],r===n&&g.last||g.rep[1],g.rep[2]].forEach((d,q)=>T.add({...o,k:'work',d,act:g.w[q],ph:q,rep:r,reps:n,a:q?1:0,b:q<2?1:0,say:r===1?g.w[q]+'.':q?'':r===n?'Last one.':COUNT[r]+'.'}))}
+   else T.add({...o,k:'work',d:dose[e]?.[1]||am.hold,act:'Hold and breathe',ph:0,a:0,b:1,say:'Hold and breathe.',tens:1})})});seen[e]=1}
  return T}
 
 // ---------- results. Each is {d, v:[left,right] or [value]}. The stiffer side decides.
@@ -67,8 +73,11 @@ function meter(){const rows=[];for(const k in TESTS){const L=me.tests[k];if(TEST
 // Stage 0, 1, 2, or 3 once the last target is met
 const stage=g=>{const k=SKILLS[g],r=latest(k.test);if(!r)return 0;const i=k.gates.findIndex(x=>!pass(k.test,worst(k.test,r),x));return i<0?3:i};
 const skillScore=g=>{const r=latest(SKILLS[g].test);return r?rate(SKILLS[g].test,worst(SKILLS[g].test,r)):null};
-// No believable gain between the last two checks of this goal, at least ten days apart
-function stuck(g){const t=SKILLS[g].test,r=me.tests[t]||[];if(r.length<2||stage(g)>2)return false;const a=r.at(-2),b=r.at(-1);if(age(a.d)-age(b.d)<10)return false;const d=worst(t,b)-worst(t,a);return(TESTS[t].up?d:-d)<TESTS[t].real}
+// A stall: measured the same way over at least six weeks, with less than half of the smallest change worth believing. Two weeks is too short.
+// A steady 1 to 1.5 degrees a week hides inside the test's own error until then. Judging by eye moves in steps too big to show a stall at all.
+// done = hard sessions for this skill in that time. Under one a week, the plan is not the problem
+function stuck(g){const t=SKILLS[g].test,r=me.tests[t]||[],b=r.at(-1);if(!b||b.by==='look'||stage(g)>2)return null;const a=r.filter(x=>(x.by||'')===(b.by||'')&&age(x.d)-age(b.d)>=FULL).at(-1);if(!a)return null;const d=(worst(t,b)-worst(t,a))*(TESTS[t].up?1:-1);if(d>=TESTS[t].real/2)return null;
+ const weeks=Math.round((age(a.d)-age(b.d))/7),done=(me.prog?.hist||[]).filter(h=>h.k==='hard'&&h.g===g&&age(h.d)<=age(a.d)).length;return{weeks,done,few:!!me.prog&&done<weeks}}
 // Every two weeks: the goal and the limiting part. The whole ladder only every six weeks, so testing stays short.
 function due(gs){const keys=partsOf(gs),lim=scale(keys).lim,old=(t,n)=>{const r=latest(t);return!r||age(r.d)>=n},L=gs.map(g=>SKILLS[g].test).filter(t=>old(t,SOON));if(lim&&old(PARTS[lim].t,SOON))L.push(PARTS[lim].t);for(const k of keys)if(old(PARTS[k].t,FULL))L.push(PARTS[k].t);return[...new Set(L)]}
 
@@ -77,22 +86,26 @@ function due(gs){const keys=partsOf(gs),lim=scale(keys).lim,old=(t,n)=>{const r=
 const alarm=keys=>keys.filter(k=>PARTS[k].nerve&&scale([k]).rows[0].s===0);
 const paused=id=>me.avoid[id]&&age(me.avoid[id])<14;
 const WARM=[['march',60],['swing',40],['arms',50],['squat',60]],BRIEF=[['march',45],['squat',45]];
-function session(g,mins){const k=SKILLS[g],s=stage(g),keep=s>2,warnOn=alarm(k.parts),level=Math.max(0,Math.min(2,keep||warnOn.length?0:s+(me.prog?.adj||0))),turn=s+(stuck(g)?1:0),off1=new Set(warnOn.flatMap(p=>PARTS[p].x)),ok=e=>!paused(e)&&!off1.has(e);
+function session(g,mins,same){const k=SKILLS[g],s=stage(g),keep=s>2,warnOn=alarm(k.parts),level=Math.max(0,Math.min(2,keep||warnOn.length?0:s+(me.prog?.adj||0))),stall=stuck(g),swap=!!stall&&!stall.few&&!same,off1=new Set(warnOn.flatMap(p=>PARTS[p].x)),ok=e=>!paused(e)&&!off1.has(e);
  let pair=[...new Set((s===0&&k.early||k.pair).map(fit))].filter(ok);if(pair.length<2&&k.early)pair=[...new Set(k.early.map(fit))].filter(ok);const rows=scale(k.parts).rows.filter(x=>x.r&&x.s<GOOD&&!warnOn.includes(x.k)).sort((a,b)=>a.s-b.s),lim=scale(k.parts.filter(p=>!warnOn.includes(p))).lim;
- const choose=p=>{const x=[...new Set(PARTS[p].x.map(fit))],i=turn%x.length;return[...x.slice(i),...x.slice(0,i)].find(e=>ok(e)&&!pair.includes(e))};
+ // Stages take turns between equal choices. alt = what to try in a stall, or when the usual one is paused
+ const choose=p=>{const x=PARTS[p].x,alt=PARTS[p].alt||[],i=(s+(swap?1:0))%x.length,L=[...x.slice(i),...x.slice(0,i)];return[...new Set((swap?[...alt,...L]:[...L,...alt]).map(fit))].find(e=>ok(e)&&!pair.includes(e))};
  const n=mins<=15?1:mins<=30?2:3,limEx=lim&&(PARTS[lim].x.map(fit).find(e=>pair.includes(e))||choose(lim)),open=[...new Set([...rows.map(r=>choose(r.k)),...k.open.map(fit).filter(e=>ok(e)&&!pair.includes(e))])].filter(Boolean).slice(0,n);
  if(!pair.length)pair=open.splice(-1);let T,best;const soft=keep||!!warnOn.length,rest=mins>30?60:30;
  fit:for(const cap of keep?[1]:[4,3,2,1])for(const warm of[WARM,BRIEF]){T=stack({open,pair,soft,cap,warm,rest,plus:limEx}); if(T.T<=mins*63){best={cap,warm};break fit}}
+ // More than about 5 minutes on one muscle adds time, not range, so the extra sets go. The chest and shoulder group is several muscles, so it stays
+ const more={};if(best&&!keep&&!warnOn.length){const cut=m=>load(T,m)>DOSE*1.25&&[...open,...pair].filter(e=>EX[e].g.cr&&e!==limEx&&muscles(e).includes(m)&&T.sets(e)>(pair.includes(e)?2:1)).sort((a,b)=>T.sets(b)-T.sets(a))[0];for(const m in MUSCLES)if(m!=='shoulder')for(let e;e=cut(m);)more[e]=(more[e]||0)-1,T=stack({open,pair,soft,...best,rest,plus:limEx,more})}
  // Spend what is left of the time on the stretches, up to the amount where gains level off. The limiting part goes first
- if(best&&!keep&&!warnOn.length){const more={},L=[...new Set([limEx,...pair,...open])].filter(e=>e&&EX[e].g.cr);for(let go=1;go;){go=0;for(const e of L){if(T.sets(e)>=5||muscles(e).some(m=>load(T,m)+T.setLen(e)>DOSE*1.1))continue;const M={...more,[e]:(more[e]||0)+1},t=stack({open,pair,soft,...best,rest,plus:limEx,more:M});if(t.T<=mins*63){T=t;more[e]=M[e];go=1}}}}
+ if(best&&!keep&&!warnOn.length){const L=[...new Set([limEx,...pair,...open])].filter(e=>e&&(EX[e].g.cr||EX[e].g.hold&&muscles(e).length));for(let go=1;go;){go=0;for(const e of L){if(T.sets(e)>=5||muscles(e).some(m=>load(T,m)+T.setLen(e)>DOSE*1.1))continue;const M={...more,[e]:(more[e]||0)+1},t=stack({open,pair,soft,...best,rest,plus:limEx,more:M});if(t.T<=mins*63){T=t;more[e]=M[e];go=1}}}}
  const why=warnOn.map(p=>`You felt tingling, numbness or an electric feeling in your ${PARTS[p].n.toLowerCase()} check. See a physio before you push this skill. Until then it stays at the lightest level, without nerve glides. Skip anything that brings the feeling back.`);if(lim){const r=rows.find(x=>x.k===lim);why.push(`${EX[limEx||pair[0]].n} gets priority. Your lowest rung is ${PARTS[lim].n.toLowerCase()}, at ${r.s.toFixed(1)} of 10.`)}
  else if(k.parts.every(p=>!latest(PARTS[p].t)))why.push('This is the standard stack. Take the tests and it will be built around you.');else why.push('No single part stands out, so the stack covers the whole skill.');
- why.push(pair.length>1?`${EX[pair[0]].n} opens the range and ${EX[pair[1]].n.toLowerCase()} makes it strong. You take them in turns.`:'');
- if(stuck(g))why.push('Your last two checks showed no clear change, so this uses a different stretch for that part.');
+ why.push(pair.length>1?`You take turns between ${low(EX[pair[0]].n)}, to open the range, and ${low(EX[pair[1]].n)}, to make it strong.`:'');
+ if(stall&&!same){const now=[...open,...pair],was=session(g,mins,1).ids,add=now.filter(e=>!was.includes(e)),w=`Your result has barely moved in ${stall.weeks} weeks`;
+  why.push(stall.few?`${w}, with ${stall.done||'no'} hard session${stall.done===1?'':'s'} for this skill in that time. Aim for one or two a week first. The stretches stay the same.`:add.length?`${w}, so ${low(add.map(e=>EX[e].n).join(' and '))} ${add.length>1?'join':'joins'} this session.`:`${w}. These are already the right stretches, so a longer session is the next thing to try.`)}
  if(me.prog?.adj<0)why.push('It is lighter because you said the last one was too hard.');if(me.prog?.adj>0)why.push('It is harder because you said the last one was too easy.');
  const off=Object.keys(me.avoid).filter(e=>paused(e)&&[...k.pair,...k.open].includes(e));if(off.length)why.push(`${off.map(e=>EX[e].n).join(' and ')} ${off.length>1?'are':'is'} paused because it hurt.`);
  for(const x of rows)if(PARTS[x.k].ease)why.push(PARTS[x.k].ease);
- if(keep)why.push('You have reached this skill, so one short session now and then is enough to keep it.');
+ if(keep)why.push('You have reached this skill, so one or two short sessions a week should keep it.');
  if(level>1){const more=pair.find(e=>(USE[e]||[]).some(o=>o.hard&&has(o.k)&&way(e)?.key!==o.key));if(more)why.push(`You are ready for more. Open ${EX[more].n.toLowerCase()} to add a weight.`)}
  return{T,kit:kitOf([...k.pair,...k.open,...(lim?PARTS[lim].x:[])]),ids:[...open,...pair],open,pair,lim,level,why:why.filter(Boolean)}}
 
@@ -129,4 +142,4 @@ function agenda(){const p=me.prog,t=dow(),W=thisWeek(),did=p.hist.filter(h=>h.d=
  if(lightLeft>0&&p.free.includes(t))return{...light,tip:since(t)===1&&hardLeft>0?'You had sport yesterday, so today is easy. His method never puts a hard session the day after.':''};
  const nx=[1,2,3,4,5,6,7].find(i=>days.includes((t+i)%7));return{kind:'rest',next:nx}}
 function feedback(x){const p=me.prog;if(x==='easy')p.adj=Math.min(1,(p.adj||0)+1);if(x==='hard')p.adj=Math.max(-1,(p.adj||0)-1)}
-return{sidesOf,COUNT,grade,auto,meter,has,ways,way,using,able,fit,ymd,back,age,dow,timeline,quick,worst,latest,pass,rate,scale,partsOf,alarm,stage,skillScore,stuck,due,paused,plan,since,hardDays,lightDays,thisWeek,agenda,nextGoal,lightKey,feedback,load,dosed,muscles,counts,DOSE,WEEK,GOOD}};
+return{sidesOf,COUNT,grade,auto,meter,has,ways,way,using,able,fit,ymd,back,age,dow,timeline,quick,worst,latest,pass,rate,scale,partsOf,alarm,stage,skillScore,stuck,dose,amount,due,paused,plan,since,hardDays,lightDays,thisWeek,agenda,nextGoal,lightKey,feedback,load,dosed,muscles,counts,DOSE,WEEK,GOOD}};
