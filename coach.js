@@ -18,7 +18,7 @@ function grade(id){const v=LEVELS[id];if(!v)return 1;const own=me.lvl?.[id];if(o
 const auto=id=>{const s=LEVELS[id][0].filter(t=>latest(t)).map(t=>rate(t,worst(t,latest(t))));return s.length?(m=>m<3.3?0:m<GOOD?1:2)(Math.min(...s)):0};
 const PARTS_ALARM=ts=>ts.some(t=>TESTS[t].feel&&latest(t)&&worst(t,latest(t))===0);
 // The stretch as this person does it: name, cue and picture follow the chosen item
-function using(id){const o=way(id),x=EX[id],lv=LEVELS[id]?grade(id):1,tip=lv===1?'':LEVELS[id][lv?2:1],deep=lv===0&&!WHOLE.includes(id)&&!WHOLE.includes(id+'_'+o?.key)?.65:1;return{...x,id,lv,tip,deep,...(!o||o.key==='base'?{pose:id}:{n:o.n||x.n,c:o.c,pose:id+'_'+o.key})}}
+function using(id){const o=way(id),x=EX[id],lv=LEVELS[id]?grade(id):1,tip=lv===1||!LEVELS[id][lv?2:1]?'':(lv?'Harder':'Easier')+' version. '+LEVELS[id][lv?2:1],deep=lv===0&&!WHOLE.includes(id)&&!WHOLE.includes(id+'_'+o?.key)?.65:1;return{...x,id,lv,tip,deep,...(!o||o.key==='base'?{pose:id}:{n:o.n||x.n,c:o.c,pose:id+'_'+o.key})}}
 const kitOf=ids=>Object.keys(KIT).filter(k=>ids.some(id=>ways(id).some(o=>o.k===k)));
 
 // ---------- timelines: a list of timed steps, whatever they came from
@@ -26,7 +26,7 @@ function timeline(){const T={steps:[],parts:[],T:0};T.part=id=>T.parts.push({id,
  // One set is several motions. Each motion knows when its set began and how long it lasts, so the timer can show the whole set
  T.set=f=>{const n=T.steps.length,from=T.T;f();for(const s of T.steps.slice(n)){s.setAt=from;s.setD=T.T-from}};T.setLen=id=>{const s=T.steps.find(s=>s.x.id===id&&s.k==='work');return s?Math.round(s.setD||s.d):0};return T}
 function held(T,id,secs){const x=using(id),loop=x.loop||x.g.rep&&(x.g.rep[0]+x.g.rep[1]+x.g.rep[2])/2,sides=x.g.two?['Left '+SIDE(x),'Right '+SIDE(x)]:[''],turn='Switch '+SIDE(x)+'s';T.part(id);
- sides.forEach((side,i)=>{T.add({k:'rest',x,side,d:me.ready,act:i?turn:'Get ready',say:i?turn+'.':`${x.n}. ${x.c}${side?' '+side+' first.':''}`});
+ sides.forEach((side,i)=>{T.add({k:'rest',x,side,d:me.ready,act:i?turn:'Get ready',say:i?turn+'.':`${x.n}. ${side?side+' first. ':''}${x.c}`});
   T.add({k:'work',x,side,d:secs,act:loop?'Keep moving':'Hold and breathe',loop,a:0,b:1,say:!i&&x.tip||(loop?'Go':''),half:secs>=40&&!loop})})}
 // Swapped stretches appear once, but a routine may repeat one on purpose
 const fitAll=e=>{const out=[];for(const[id,s]of e){const f=fit(id);if(f!==id&&[...out,...e].some(y=>y[0]===f))continue;out.push([f,s])}return out};
@@ -39,10 +39,10 @@ function stack({open,pair,soft,cap,warm,rest,plus,dose={},more={}}){const T=time
  warm.forEach(([id,s])=>held(T,id,s));for(const e of open)for(let j=1;j<=sets(e);j++)order.push([e,j]);
  for(let j=1;j<=Math.max(...pair.map(sets));j++)for(const e of pair)if(j<=sets(e))order.push([e,j,1]);
  const seen={};for(const[e,j,pr]of order){const x=using(e),g=x.g,up=upOf(e),sides=g.two?['Left '+SIDE(x),'Right '+SIDE(x)]:[''],turn='Switch '+SIDE(x)+'s';if(T.parts.at(-1)?.id!==e)T.part(e);
-  sides.forEach((side,i)=>{const o={x,set:j,sets:sets(e),side},fresh=!seen[e]&&!i;T.add({...o,k:'rest',d:i?me.ready:Math.max(me.ready,fresh?20:pr?30:rest),act:i?turn:fresh?'Get ready':'Rest',say:i?turn+'.':fresh?`Next, ${x.n}. ${x.c}${x.tip?' '+x.tip:''}${side?' '+side+' first.':''}`:`Rest. Then ${x.n}. Set ${j}.`});
+  sides.forEach((side,i)=>{const o={x,set:j,sets:sets(e),side},fresh=!seen[e]&&!i;T.add({...o,k:'rest',d:i?me.ready:Math.max(me.ready,fresh?20:pr?30:rest),act:i?turn:fresh?'Get ready':'Rest',say:i?turn+'.':fresh?`${x.n}. ${side?side+' first. ':''}${x.c}${x.tip?' '+x.tip:''}`:`Rest. Set ${j} next.`});
    T.set(()=>{if(g.cr){const n=Math.max(3,g.cr+(soft?-2:0)),push=up>0?8:5;T.add({...o,k:'work',d:g.set||6,act:g.set?'Settle and breathe':'Ease in',ph:0,a:0,b:.45,say:g.set?'Settle in and breathe out slowly.':'Ease in'});
     for(let r=1;r<=n;r++){const p=.45+.55*(r-1)/n;T.add({...o,k:'work',d:push,act:'Push gently',ph:1,rep:r,reps:n,a:p,b:p,say:'Push'});T.add({...o,k:'work',d:10,act:'Relax deeper',ph:2,rep:r,reps:n,a:p,b:p+.55/n,say:r===1?'Relax, a little deeper':'Relax'})}}
-   else if(g.rep){const n=g.r+(up<0?less(e):up)*2;for(let r=1;r<=n;r++)[g.rep[0],r===n&&g.last||g.rep[1],g.rep[2]].forEach((d,q)=>T.add({...o,k:'work',d,act:g.w[q],ph:q,rep:r,reps:n,a:q?1:0,b:q<2?1:0,say:q?(r===1?g.w[q]:''):r===1?g.w[0]:r===n?'Last one':''+r}))}
+   else if(g.rep){const n=g.r+(up<0?less(e):up)*2;for(let r=1;r<=n;r++)[g.rep[0],r===n&&g.last||g.rep[1],g.rep[2]].forEach((d,q)=>T.add({...o,k:'work',d,act:g.w[q],ph:q,rep:r,reps:n,a:q?1:0,b:q<2?1:0,say:r===1?g.w[q]:!q&&r===n?'Last one':''}))}
    else T.add({...o,k:'work',d:dose[e]?.[1]||g.hold+(up<0?less(e):up)*10,act:'Hold and breathe',ph:0,a:0,b:1,say:'Hold, and keep breathing',half:1})})});seen[e]=1}
  return T}
 
