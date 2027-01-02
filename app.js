@@ -172,7 +172,7 @@ const DO={go:v=>{$('sheet').close();location.hash='#'+v;draw()},settings,open:k=
  set(k,v){me.prog[k]=+v;again2(planSheet)},free(d){d=+d;const f=me.prog.free;if(f.includes(d)&&f.length===1)return;me.prog.free=f.includes(d)?f.filter(x=>x!==d):[...f,d].sort();again2(planSheet)},unpause(e){delete me.avoid[e];again2(planSheet)},
  habit(){start(plan(HABITS[me.habit.id].list[me.habit.i]),null,'habit')},habitjoin(k){me.habit={id:k,i:0};save();DO.habit()},habitstop(){me.habit=null;save();$('sheet').close()},
  feel(x){C.feedback(x);save();if(x==='hurt')return hurt();fine({easy:'Noted. The next one asks a bit more.',right:'Good. The plan stays as it is.',hard:'Noted. The next one is lighter. That is not a step back.'}[x])},hurts(e){me.avoid[e]=ymd();save();fine(EX[e].n+' is paused for two weeks. Something else takes its place.')},
- who(k){me.who=k;save();B3?.person(k);settings()},sound(k){if(k==='off')say('');setVoice(k==='on');again2(settings)},soundtest(){if(!voice){setVoice(true);again2(settings)}tone(660);say('This is the voice you will hear.',ok=>{const p=$('heard');if(p)p.textContent=ok?'The voice is playing. If you hear nothing, turn up the media volume while it talks, and check that no Bluetooth speaker or headphones are connected.':'This phone did not start the voice, so you get a chime instead. On Android, check that a text-to-speech voice is installed. On iPhone, close the app fully and open it again.'})},ready(s){me.ready=+s;again2(settings)},sport(k){st.f=k;again2(settings)},day(d){d=+d;st.sport=st.sport.includes(d)?st.sport.filter(x=>x!==d):[...st.sport,d].sort();again2(settings)},
+ who(k){me.who=k;save();B3?.person(k);settings()},sound(k){if(k==='off')say('');setVoice(k==='on');again2(settings)},soundtest(){if(!voice){setVoice(true);again2(settings)}tone(660);const put=x=>{const p=$('heard');if(p)p.textContent=x},no='This phone did not start the voice, so you get a chime instead. On Android, check that a text-to-speech voice is installed. On iPhone, close the app fully and open it again.';put('Testing. Listen for two sentences.');say('This is the first sentence.',one=>{const v=heard.voice,n=heard.tries;setTimeout(()=>say('This is the second sentence.',two=>put((one&&two?'Both sentences played. If you missed one, turn up the media volume and check that no Bluetooth speaker or headphones are connected.':one||two?'Only one of the two sentences played.':no)+` Details: first ${one?'yes, try '+n+', voice '+v:'no'}. Second ${two?'yes, try '+heard.tries+', voice '+heard.voice:'no'}. Beeps ${ac?ac.state:'off'}.`)),3500)})},ready(s){me.ready=+s;again2(settings)},sport(k){st.f=k;again2(settings)},day(d){d=+d;st.sport=st.sport.includes(d)?st.sport.filter(x=>x!==d):[...st.sport,d].sort();again2(settings)},
  pick(k){const y=$('sbody').scrollTop;picks=picks.includes(k)?picks.filter(x=>x!==k):[...picks,k];make();$('sbody').scrollTop=y},keepown(){if(!picks.length)return;const id='own'+Date.now();me.own.push({id,n:'My routine '+(me.own.length+1),a:'Built by you.',e:picks.map(k=>[k,Math.min(60,EX[k].g.hold||40)])});picks=[];save();open(id)},drop(k){me.own=me.own.filter(o=>o.id!==k);save();$('sheet').close()},
  felt(s,i){E.v[s]=+i;document.querySelector('#sfoot .btn').disabled=E.v.includes(null);document.querySelectorAll(`[data-do^="felt:${s}:"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.do===`felt:${s}:${i}`))},guide:k=>guide(k),enter:k=>enter(k),bump:(s,d)=>put(+s,E.v[s]+d*TESTS[E.k].step),tilt:(s,_,b)=>tilt(+s,b),saveresult:saveResult,done(){testSheet(E.k)},install(){ask?.prompt();ask=null}};
 const fine=t=>{$('feel').innerHTML=`<p>${t}</p>`},hurt=()=>{$('feel').innerHTML=`<h3>Which one?</h3>${lastIds.map(e=>`<button class="li" data-do="hurts:${e}">${pic(e)}<div><b>${EX[e].n}</b></div></button>`).join('')}<p class="soft" style="margin-top:10px">Sharp, electric or numb feelings, or pain that stays, are worth showing to a physio.</p>`;paint()};let lastIds=[];
@@ -202,19 +202,28 @@ $('how').addEventListener('close',()=>{if($('how').open)return;K=null;cancelAnim
 let P2=null,pos=0,run=false,t0=0,cur=-1,beep=-1,raf=0,ac=null,lock=null,voice=load('-voice','on')!=='off';
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 // Phones only allow sound that a tap has started, so every tap wakes it. Playback keeps iPhone sound on with the silent switch on.
-const wake=()=>{if(!voice)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+let kept=false;
+function wake(){if(!voice)return;try{if(!kept&&navigator.audioSession){navigator.audioSession.type='playback';kept=true}if(!ac||ac.state==='closed')ac=new AudioContext();
+ // A phone call, the voice or a locked screen can stop the beeps for good. If waking fails, the next tap starts afresh.
+ const a=ac;if(a.state!=='running'){a.resume().catch(()=>{});setTimeout(()=>{if(ac===a&&a.state!=='running'){ac=null;a.close().catch(()=>{})}},1000)}}catch{}}
 const tone=f=>{if(!voice)return;wake();if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(P2?.bed?.035:.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.27)}catch{}};
-// An installed English voice, or the phone's own default when it lists none
-const english=()=>{const v=speechSynthesis.getVoices(),is=p=>v.find(x=>x.lang.replace('_','-').startsWith(p));return is('en-GB')||is('en')};
-let utter=null,talk=0;
-// heard gets true once the phone starts speaking and false if it never does. Then a chime plays instead.
-function say(t,heard){$('live').textContent=t;clearTimeout(talk);const S=self.speechSynthesis;if(!voice)return;
- const fail=()=>{clearTimeout(talk);if(!t)return;t='';tone(880);heard?.(false)};if(!S)return fail();
- try{if(!t)return S.cancel();
-  const go=()=>{const u=utter=new SpeechSynthesisUtterance(t),v=english();if(v){u.voice=v;u.lang=v.lang}if(P2?.bed){u.rate=.85;u.volume=.6}
-   u.onstart=()=>{if(u!==utter)return;clearTimeout(talk);heard?.(true)};u.onerror=e=>{if(u===utter&&!/interrupted|canceled/.test(e.error))fail()};S.resume();S.speak(u);talk=setTimeout(()=>{if(!S.speaking){S.cancel();fail()}},2500)};
-  // Speaking in the same moment as a cancel can lose the words, so leave a short gap
-  if(S.speaking||S.pending){S.cancel();talk=setTimeout(go,80)}else go()}catch{fail()}}
+// The phone's own voice comes first, because listed voices are not always usable. An installed English one is the second try.
+const english=()=>{const v=speechSynthesis.getVoices().filter(x=>x.localService!==false),is=p=>v.find(x=>x.lang.replace('_','-').startsWith(p));return is('en-GB')||is('en')};
+const heard={tries:0,voice:''};let utter=null,talk=0;
+// done gets true once the phone starts speaking and false if it never does. Then a chime plays instead.
+function say(t,done){$('live').textContent=t;clearTimeout(talk);utter=null;const S=self.speechSynthesis;if(!voice)return;
+ const fail=()=>{clearTimeout(talk);utter=null;tone(880);done?.(false)};if(!S)return t&&fail();
+ // Speaking too soon after a cancel can lose the words or jam the queue, so cancel only when needed and then wait
+ const clear=next=>{const busy=S.speaking||S.pending;if(busy)S.cancel();if(next)busy?talk=setTimeout(next,250):next()};
+ const go=n=>{try{const u=utter=new SpeechSynthesisUtterance(t),v=n?english():null,mine=()=>utter===u;if(v){u.voice=v;u.lang=v.lang}else u.lang=/^en/i.test(navigator.language)?navigator.language:'en-US';if(P2?.bed){u.rate=.85;u.volume=.6}
+   let begun=false;const again=()=>{if(!mine())return;utter=null;clearTimeout(talk);if(n)return S.cancel(),fail();S.cancel();talk=setTimeout(()=>go(1),300)},begin=()=>{if(begun||!mine())return;begun=true;heard.tries=n+1;heard.voice=v?v.name:'the phone\'s own';clearTimeout(talk);done?.(true);
+    // If it never ends, the queue is stuck and would swallow everything after it
+    talk=setTimeout(()=>{if(mine()){utter=null;S.cancel()}},4000+t.length*130)};
+   u.onstart=begin;u.onend=()=>{if(mine()){utter=null;clearTimeout(talk)}};u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))again()};
+   if(S.paused)S.resume();S.speak(u);talk=setTimeout(()=>S.speaking&&!S.pending?begin():again(),1800)}catch{fail()}};
+ try{t?clear(()=>go(0)):clear()}catch{fail()}}
+// Leaving the app can jam the voice, so start clean on the way back
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden||!P2||!run){utter=null;clearTimeout(talk);self.speechSynthesis?.cancel()}if(!document.hidden)wake()}catch{}});
 const awake=async on=>{try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}};
 const at=()=>run?pos+(performance.now()-t0)/1000:pos,setIcon=(id,n)=>$(id).querySelector('use').setAttribute('href','#i-'+n);
 function buttons(){setIcon('pgo',run?'pause':'play');$('pgo').setAttribute('aria-label',run?'Pause':'Play');for(const id of['pvoice','cvoice']){setIcon(id,voice?'sound':'mute');$(id).setAttribute('aria-label',voice?'Turn sound off':'Turn sound on')}}
