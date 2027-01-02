@@ -46,6 +46,7 @@ for(const g in N){const[t0,nt,glide,part]=N[g],go=v=>{const m=me(),c=Coach(m,{sp
  ok(at({fly:40}).fit('pigeon')==='fig4'&&at({fly:65}).fit('pigeon')==='pigeon','gentler stretch instead');ok(at({nsci:0}).grade('floss')===0,'nerve alarm');
  const n=(x,id)=>x.plan('sk-pike@25').T.steps.filter(s=>s.x.id===id&&s.ph===0&&s.set===1).length,lo=at({toe:40,lift:25}),hi=at({toe:100,lift:95});ok(n(lo,'lift')<n(hi,'lift'),'strength reps '+n(lo,'lift')+' '+n(hi,'lift'))}
 {const m=me();m.kit={block:1};const c=Coach(m,{sport:[]});ok(c.using('pike').pose==='pike_block'&&c.using('pike').deep===1,'hands reach the blocks');ok(c.using('sfold').deep<1,'fold stops early')}
+{const c=Coach(me(),{sport:[]}),act=(id)=>{const m=me();m.own=[{id:'t',n:'t',e:[[id,40]]}];return Coach(m,{sport:[]}).plan('t').T.steps.find(s=>/^Switch/.test(s.act))?.act};ok(act('wrist')==='Switch arms'&&act('tricep')==='Switch arms','arms');ok(act('pigeon')==='Switch legs'&&act('lunge')==='Switch legs','legs');ok(act('neck')==='Switch sides','sides')}
 // Every item option says why, and every weight says who should wait
 for(const id in d.USE)for(const o of d.USE[id]){ok(o.w?.length>30,'no reason: '+id+' '+(o.k||'none'));if(o.k==='weight')ok(/Wait (if|until)/.test(o.w),'no caution: '+id)}for(const id in d.EX)if(d.EX[id].need)ok(d.WHY[id]?.length>30,'no reason: '+id);ok(/Wait if/.test(d.WHY.er),'er caution');
 // The flexibility meter moves with measured angles only

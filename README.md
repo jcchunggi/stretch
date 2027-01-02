@@ -1,6 +1,6 @@
 # Stretch stacking routine
 
-A phone-friendly stretching app. It coaches you towards eight flexibility skills: tests find what limits you, sessions are built around it, and the plan fits your week. It also has quick routines, a streak, and a follow-along player with a moving figure and voice cues. Progress is kept on the device only.
+A phone-friendly stretching app. It coaches you towards eight flexibility skills: tests find what limits you, sessions are built around it, and the plan fits your week. It also has quick routines, a streak, and a follow-along player with a moving figure, a beep for each change and a preview of the next stretch. Progress is kept on the device only.
 
 ## Run it
 
@@ -19,9 +19,8 @@ The app needs a public https address, such as GitHub Pages. Open that address on
 - `body-rig.js`: poses, muscle highlights and camera
 - `body-mesh.js`: generated figure. Rebuild with `node tools/make-body.js`
 - `sw.js`, `app.webmanifest`, `icons/`: offline use and phone install. When you add a file to the app, list it in `sw.js`
-- `voice.js`, `voice/`: the recorded instructions, made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). After changing any spoken text, run `tools/voice.mjs` again. Its first lines say how
 - `tools/sheet.html`: every pose on one page, for checking
 - `tools/form.js`: measures joints, spine, knees and contact points in every pose, and lists the ones outside the limits
-- `tools/coach.test.js`, `tools/camera.test.js`, `tools/hint.test.js`, `tools/voice.test.js`: run with `node` after changing the coach, the camera tests or any spoken text
+- `tools/coach.test.js`, `tools/camera.test.js`, `tools/hint.test.js`: run with `node` after changing the coach or the camera tests
 
 The figure starts from the MakeHuman base mesh, which is CC0 (public domain).

@@ -78,7 +78,7 @@ const MAT={90:(w,h)=>[0,-1,1,0,0,w],270:(w,h)=>[0,1,-1,0,h,0],180:(w,h)=>[-1,0,0
 // Tracker output to pixels. out = outside the picture, far = too far outside to trust
 const points=(L,W,H)=>L&&L.map(p=>{const past=m=>p.x<-m||p.x>1+m||p.y<-m||p.y>1+m,out=past(.02);return{x:p.x*W,y:p.y*H,out,far:past(.2),v:out?0:p.visibility??1}});
 // Opens the camera screen. Resolves with one number per side, or null if it was closed or could not start.
-function measure({kind,names,title,say}){
+function measure({kind,names,title,tell}){
  const d=$('cam'),v=$('cvid'),cv=$('cov'),g=cv.getContext('2d');let stream=null,raf=0,on=true,pic=null,was='',facing='user',last=0;
  const text=(a,b='')=>{$('ctext').textContent=a;$('cnum').textContent=b};
  const open=async()=>{stream?.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}}});if(!on)return stream.getTracks().forEach(t=>t.stop());const tr=stream.getVideoTracks()[0],z=tr.getCapabilities?.().zoom;if(z&&z.min<1)tr.applyConstraints({advanced:[{zoom:z.min}]}).catch(()=>{});v.srcObject=stream;$('cview').classList.toggle('mir',facing==='user');await v.play()};
@@ -86,19 +86,20 @@ function measure({kind,names,title,say}){
   turn=0;heard=false;addEventListener('devicemotion',held);
   // Some phones only share their position after a tap. Without it the button steps through the directions
   const tb=$('cturn'),show=()=>{tb.hidden=heard||innerWidth>innerHeight||!navigator.maxTouchPoints};tb.onclick=async()=>{let ok=false;try{ok=await self.DeviceMotionEvent?.requestPermission?.()==='granted'}catch{}if(!ok)turn=turn===0?90:turn===90?270:0;tb.textContent=ok?'Following your phone':turn?'Phone is on its side':'Phone is on its side? Tap here'};tb.textContent='Phone is on its side? Tap here';show();addEventListener('resize',show);
-  end=val=>{if(!on)return;on=false;removeEventListener('devicemotion',held);removeEventListener('resize',show);$('cnum').style.transform=$('cnum').style.margin='';cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());v.srcObject=null;if(d.open)d.close();if(!val)say('');done(val)};
+  end=val=>{if(!on)return;on=false;removeEventListener('devicemotion',held);removeEventListener('resize',show);$('cnum').style.transform=$('cnum').style.margin='';cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());v.srcObject=null;if(d.open)d.close();if(!val)tell('');done(val)};
   $('cname').textContent=title;$('cflip').onclick=()=>{facing=facing==='user'?'environment':'user';open().catch(()=>text('That camera is not available.'))};text('Starting the camera');d.showModal();
   (async()=>{
    if(!navigator.mediaDevices?.getUserMedia)throw{name:'None'};
    await open();if(!on)return;text('Getting the body tracker ready. The first time takes a moment.');const lm=await load();if(!on)return;
-   let R=Reader(kind,names);say((KIND[kind].lie?'Stand the phone on its side, two to three metres away, at about the height of your hips. ':'Stand the phone upright, two to three metres away, at hip height. ')+(KIND[kind].front?'Face it. ':'Turn your side to it. ')+(KIND[kind].frame||''));
+   let R=Reader(kind,names),phase='find',top=0;tell((KIND[kind].lie?'Stand the phone on its side, two to three metres away, at about the height of your hips. ':'Stand the phone upright, two to three metres away, at hip height. ')+(KIND[kind].front?'Face it. ':'Turn your side to it. ')+(KIND[kind].frame||''));
    const loop=now=>{if(!on)return;raf=requestAnimationFrame(loop);if(now-last<60||v.readyState<2)return;last=now;const w=v.videoWidth,h=v.videoHeight,a=facing==='user'?(360-turn)%360:turn,W=a%180?h:w,H=a%180?w:h;let src=v;
     if(a){pic??=document.createElement('canvas');if(pic.width!==W||pic.height!==H){pic.width=W;pic.height=H}const q=pic.getContext('2d');q.setTransform(...MAT[a](w,h));q.drawImage(v,0,0,w,h);src=pic}
     // Turning the phone moves every line, so start again
     const way=W+'x'+H+a;if(was&&way!==was&&R.phase!=='find')R=Reader(kind,names);was=way;$('cnum').style.margin=turn%180?'34px 0':'';$('cnum').style.transform=turn?'rotate('+(turn===90?90:turn===270?-90:180)+'deg)':'';
     const L=lm.detectForVideo(src,now).landmarks[0],P=points(L,W,H),r=R.feed(P,now,H>W);
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.clearRect(0,0,w,h);if(r.limbs.length){g.lineWidth=h/90;g.lineCap=g.lineJoin='round';g.strokeStyle=r.best?'#2fd0ae':'#ffb44a';for(const q of r.limbs){const pts=KIND[kind].draw.map(n=>unturn(q[n],a,w,h));g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.fillStyle='#fff';for(const p of pts){g.beginPath();g.arc(p.x,p.y,h/70,0,7);g.fill()}}}
-    text(r.text,r.angle===null?'':Math.round(r.best||r.angle)+'°');if(r.say)say(r.say);if(r.phase==='done')end(R.out)};
+    text(r.text,r.angle===null?'':Math.round(r.best||r.angle)+'°');// A beep for each thing worth looking up for: finished, go, other side, a new best, or something to correct
+    if(r.say){const k=r.phase==='done'?'done':r.phase!==phase?r.phase==='go'?'start':phase==='go'?'switch':'half':(r.best||0)>top?'half':'fix';tell(r.say,k);phase=r.phase;top=r.phase==='go'?r.best||0:0}if(r.phase==='done')end(R.out)};
    raf=requestAnimationFrame(loop)})().catch(e=>{stream?.getTracks().forEach(t=>t.stop());if(on)text(e?.name==='NotAllowedError'?'The camera is blocked. Allow it in your browser settings, or close this and type your number.':e?.name==='None'||e?.name==='NotFoundError'?'No camera found here. Close this and type your number.':'The body tracker could not load. It needs a connection the first time. Close this and type your number.')})})}
 addEventListener('DOMContentLoaded',()=>{$('cam')?.addEventListener('close',()=>{if(!$('cam').open)end?.(null)})});
 return{measure,Reader,load,KIND,hint,points,unturn,MAT}})();
