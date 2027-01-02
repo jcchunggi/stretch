@@ -6,7 +6,7 @@ module.exports=()=>{const S=new Set(),add=t=>cut(t||'').forEach(s=>S.add(s));
  const keys=Object.keys(d.KIT),me=()=>({ready:10,own:[],tests:{},avoid:{},prog:null,use:{}});
  // Each stretch in each of its versions, then whole sessions at every stage
  for(const id in d.EX){if(d.EX[id].area==='test')continue;for(const o of[{key:'base'},...(d.USE[id]||[]).map(o=>({key:o.k||'none'}))]){const m=me();m.kit=Object.fromEntries(keys.map(k=>[k,1]));m.use[id]=o.key;if(o.key==='none')m.kit[d.EX[id].need]=0;const c=Coach(m,{sport:[]}),x=c.using(id);
-  m.own=[{id:'t',n:'t',e:[[id,40]]}];if(c.way(id))c.plan('t').T.steps.forEach(s=>add(s.say));const side=x.g?.two&&c.plan('t').T.steps[0].side;if(x.g)add(`Next, ${x.n}. ${x.c}`);if(x.kind!=='Easy'&&x.g)for(let j=2;j<=6;j++)add(`Rest. Then ${x.n}. Set ${j}.`);(x.g?.w||[]).forEach(add)}}
+  m.own=[{id:'t',n:'t',e:[[id,40]]}];if(c.way(id))c.plan('t').T.steps.forEach(s=>add(s.say));const side=x.g?.two&&c.plan('t').T.steps[0].side;if(x.g)add(`Next, ${x.n}. ${x.c}`);if((x.kind!=='Easy'||Object.values(d.ROUTINES).some(r=>r.big?.some(b=>b[0]===id)||r.strong===id))&&x.g)for(let j=2;j<=6;j++)add(`Rest. Then ${x.n}. Set ${j}.`);(x.g?.w||[]).forEach(add)}}
  for(const g in d.SKILLS)for(const mins of[10,25,40])for(const s of[0,1,2,3]){const m=me(),t=d.SKILLS[g].test;m.tests[t]=[{d:'2027-01-01',v:[s?d.SKILLS[g].gates[s-1]:d.TESTS[t].lo]}];for(const adj of[-1,0,1]){m.prog={goals:[g],hist:[],adj};Coach(m,{sport:[]}).plan('sk-'+g+'@'+mins).T.steps.forEach(x=>add(x.say))}}
  // Tests, camera and app lines: every quoted sentence in a place that speaks
  for(const k in d.TESTS){const t=d.TESTS[k];t.how.forEach(add);if(t.two){add('Left '+t.two+'.');add('Right '+t.two+'.')}}

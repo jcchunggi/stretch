@@ -1,7 +1,7 @@
-const fs=require('fs'),vm=require('vm'),D=__dirname+'/../';const src=fs.readFileSync(D+'data.js','utf8')+'\n'+fs.readFileSync(D+'coach.js','utf8')+'\nself.D={EX,ROUTINES,AREAS,TESTS,PARTS,SKILLS,SPORTS,METHODS,HABITS,KIT,USE,WHY};';const self={};vm.runInNewContext(src,{self,Date,Math,Object,Array,Set,console});const{D:d,Coach}=self;
+const fs=require('fs'),vm=require('vm'),D=__dirname+'/../';const src=fs.readFileSync(D+'data.js','utf8')+'\n'+fs.readFileSync(D+'coach.js','utf8')+'\nself.D={EX,ROUTINES,AREAS,TESTS,PARTS,SKILLS,SPORTS,METHODS,HABITS,KIT,USE,WHY,MUSCLES};';const self={};vm.runInNewContext(src,{self,Date,Math,Object,Array,Set,console});const{D:d,Coach}=self;
 let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}};const rig=fs.readFileSync(D+'body-rig.js','utf8');
 for(const k in d.EX)ok(new RegExp('\\n'+k+':\\{(top|high|cam)').test(rig),'pose '+k);
-for(const k in d.ROUTINES)for(const[e]of d.ROUTINES[k].e)ok(d.EX[e],k+' '+e);
+for(const k in d.ROUTINES)for(const[e]of d.ROUTINES[k].e||d.ROUTINES[k].big)ok(d.EX[e],k+' '+e);
 for(const k in d.SKILLS){const s=d.SKILLS[k];for(const e of[...s.open,...s.pair,...(s.early||[])])ok(d.EX[e]?.g,k+e);for(const p of s.parts)ok(d.PARTS[p],k+p);for(const r of s.light)ok(d.ROUTINES[r],k+' light '+r);ok(d.TESTS[s.test],k+' test');ok(d.EX[s.pose],k+' pose')}
 for(const k in d.PARTS){ok(d.TESTS[d.PARTS[k].t],'part '+k);for(const e of[...d.PARTS[k].x,...d.PARTS[k].e.map(x=>x[0])])ok(d.EX[e]?.g,'part '+k+e)}
 for(const k in d.SPORTS){const s=d.SPORTS[k];if(k==='none')continue;s.skills.forEach(x=>ok(d.SKILLS[x],k+x));ok(d.ROUTINES[s.warm],k+s.warm);s.hi.forEach(e=>ok(d.EX[e],k+e))}
@@ -30,6 +30,12 @@ for(const g in N){const[t0,nt,glide,part]=N[g],go=v=>{const m=me(),c=Coach(m,{sp
    for(const id of p.ids){const w=c.way(id);ok(w&&have(w.k)&&(!w.hard||have(d.EX[id].need)),key+' needs a missing item: '+id+' '+bits)}for(const s of p.T.steps)ok(s.x.pose&&!/undefined/.test(s.say||''),key+' step '+s.x.id)}}
  for(const id in d.EX){ok(hasPose(id),'picture '+id);for(const o of d.USE[id]||[])ok(hasPose(id+'_'+(o.k||'none')),'picture '+id+'_'+(o.k||'none'))}
  const m=me();m.kit={block:1};m.use={pike:'base'};const c=Coach(m,{sport:[]});ok(c.using('pike').pose==='pike','own choice wins');m.use={};ok(c.using('pike').pose==='pike_block','item used by itself');m.kit={weight:1};ok(c.using('pike').pose==='pike','a weight waits to be chosen');m.use={pike:'weight'};ok(c.using('pike').pose==='pike_weight','chosen weight')}
+// Biggest gains: about 4 minutes per muscle and side, then a strength move. Every motion knows its set
+{const c=Coach(me(),{sport:[]});for(const q in d.MUSCLES){const r=d.ROUTINES[d.MUSCLES[q].r],p=c.plan(d.MUSCLES[q].r),s=c.load(p.T,q);ok(s>=235&&s<=265,q+' gets '+s+' seconds');ok(d.EX[r.strong]?.kind==='Resisted'&&p.ids.at(-1)===c.fit(r.strong),q+' strong move');ok(p.min<=20,q+' too long '+p.min)}
+ for(const g in d.SKILLS)for(const mins of[10,15,25,40]){const p=c.plan('sk-'+g+'@'+mins),T=p.T;ok(T.T<=mins*63+1||mins<15,g+mins+' over time '+T.T);const by={};for(const s of T.steps)if(s.setD){ok(s.at>=s.setAt-.01&&s.at+s.d<=s.setAt+s.setD+.01,g+' set edges');(by[s.setAt]??=[]).push(s)}for(const q in by){const L=by[q];ok(Math.abs(L.reduce((a,s)=>a+s.d,0)-L[0].setD)<.01&&new Set(L.map(s=>s.x.id+s.set+s.side)).size===1,g+' one set '+q)}}
+ const m=me();m.tests.nsci=[{d:'2027-01-05',v:[0,0]}];const w=Coach(m,{sport:[]},()=>new Date(2027,0,6,9)).plan('gham');ok(/physio/.test(w.why[0])&&!w.ids.includes('lift')&&w.T.sets('legraise')===1,'tingling keeps it easy');
+ const n=me();n.avoid.legraise='2027-01-05';ok(!Coach(n,{sport:[]},()=>new Date(2027,0,6,9)).plan('gham').ids.includes('legraise'),'paused stays out');
+ const o=me();o.dose={'2027-01-05':{hams:300},'2026-12-28':{hams:999}};const t=Coach(o,{sport:[]},()=>new Date(2027,0,6,9)).dosed();ok(t.hams===300&&t.calf===0,'7 days only '+t.hams)}
 // Every item option says why, and every weight says who should wait
 for(const id in d.USE)for(const o of d.USE[id]){ok(o.w?.length>30,'no reason: '+id+' '+(o.k||'none'));if(o.k==='weight')ok(/Wait (if|until)/.test(o.w),'no caution: '+id)}for(const id in d.EX)if(d.EX[id].need)ok(d.WHY[id]?.length>30,'no reason: '+id);ok(/Wait if/.test(d.WHY.er),'er caution');
 // The flexibility meter moves with measured angles only

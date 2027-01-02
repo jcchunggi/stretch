@@ -177,6 +177,12 @@ fight:{n:'Martial arts',skills:['side','front'],warm:'prefield',hi:['tri','horse
 dance:{n:'Dance',skills:['front','bridge'],warm:'prefield',hi:['fsplit','split','bridge','pup','lift'],w:'Splits and backbends with control, not just range.'}};
 // Quick routines: e = [stretch, seconds], seconds optional
 const ROUTINES={
+gham:{n:'Longer hamstrings',cat:'Biggest gains',big:[['legraise',2,60],['sfold',2,60]],strong:'lift',nerve:['sciatic'],a:'For touching your toes, kicking and bending without a round back.',why:'Each leg gets 4 minutes of holds, the amount where gains level off. Then you lift into the new range so you can use it.'},
+gflex:{n:'Open hip flexors',cat:'Biggest gains',big:[['lunge',3,60],['couch',1]],strong:'split',nerve:['femoral'],a:'For the front of the hips, tight from sitting. Helps lunges and front splits.',why:'Each hip gets over 4 minutes of stretching. Slow split squats then make the long position strong.'},
+gwide:{n:'Wider legs',cat:'Biggest gains',big:[['fly',2],['frog',1]],strong:'cossack',a:'For inner thighs, side splits and deep squats.',why:'Push and relax rounds give your inner thighs 4 minutes. Slow side squats then load them while they are long.'},
+gover:{n:'Arms overhead',cat:'Biggest gains',big:[['pup',2],['pec',1]],strong:'trap',nerve:['median'],a:'For reaching, pressing, serving and swimming.',why:'Your shoulders get 4 minutes of push and relax. Slow arm raises then build control at the top.'},
+gouter:{n:'Looser outer hips',cat:'Biggest gains',big:[['pigeon',2,60],['ninety',1,60],['fig4',1,60]],strong:'gbridge',a:'For hips that feel stuck when you turn, squat or sit cross-legged.',why:'Each hip gets 4 minutes of holds from three angles. Bridges then wake up the muscles you stretched.'},
+gcalf:{n:'Freer ankles',cat:'Biggest gains',big:[['calf',3]],strong:'tib',a:'For deep squats, running and stairs.',why:'Each calf gets 4 minutes of push and relax. Toe raises then build the muscle that pulls the ankle into its new range.'},
 wake:{n:'Wake up',cat:'Every day',a:'Loosen a stiff back and hips before the day starts.',e:[['catcow'],['child',30],['dog',30],['lunge',30],['side',20],['pike',30]]},
 desk:{n:'Desk break',cat:'Every day',a:'Neck, upper back and shoulders, without getting on the floor.',e:[['neck'],['ctwist'],['open'],['tricep',20],['wrist',20],['side',20]]},
 full:{n:'Full body',cat:'Every day',a:'A bit of everything when you have ten minutes.',e:[['catcow'],['dog'],['lunge'],['pigeon',40],['sfold'],['fly',45],['cobra'],['child']]},
@@ -206,6 +212,8 @@ prefield:{n:'Before field and court sports',cat:'Sport',a:'Opens the hips in eve
 preswim:{n:'Before you swim',cat:'Sport',a:'Shoulders, upper back and hips, on land.',e:[['arms',50],['catcow',40],['gbridge',40],['swing',30],['arms',40]]},
 prelift:{n:'Before you lift or climb',cat:'Sport',a:'Hips, ankles and shoulders through a full range.',e:[['march',45],['squat',45],['cossack',50],['arms',45],['gbridge',40]]},
 after:{n:'After sport',cat:'Sport',a:'A calm way to finish. It feels good, but experts agree it does not speed up recovery.',e:[['quad'],['calf',40],['lunge',30],['cross',30],['child']]}};
+// Which stretches lengthen which muscle, for the weekly minutes. Leg and arm stretches count for each side
+const MUSCLES={hams:{n:'Hamstrings',r:'gham',x:['ham','pike','legraise','sfold','kham','wfold','onefold']},flex:{n:'Hip flexors',r:'gflex',x:['couch','lunge','quad','lizard']},groin:{n:'Inner thighs',r:'gwide',x:['fly','rbfly','frog','wfold']},outer:{n:'Outer hips',r:'gouter',x:['pigeon','ninety','fig4','chairfour']},shoulder:{n:'Chest and shoulders',r:'gover',x:['pec','pup','lat','hang','open','sitext','child']},calf:{n:'Calves',r:'gcalf',x:['calf','dog']}};
 const AREAS={hips:['Hips','pigeon'],legs:['Legs','sfold'],back:['Back','catcow'],shoulders:['Shoulders','tricep'],calves:['Calves and ankles','calf'],neck:['Neck','neck'],sleep:['In bed','stwist']};
 // Tests. cam = how the camera reads it (see KIND in camera.js). phone = the phone's tilt can too ('thigh' = measured from upright). pick = a feeling you choose, for nerves, which a camera cannot see. real = smallest change worth believing. lo/hi = ends of the scale. marks = this app's own reading, not medical norms.
 // The four answers of a nerve check, worst first: answer, how to recognise it, what it means

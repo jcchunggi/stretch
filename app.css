@@ -67,3 +67,5 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 #play.bed{color-scheme:dark;--bg:#14131c;--card:#232130;--fill:#2b2938;--ink:#e9e0d0;--soft:#a99f92;--line:#2b2938}#play.bed .ring{filter:brightness(.72)}
 @media(orientation:landscape) and (max-height:560px){.stage{flex-direction:row;gap:5vw}.ring{width:min(44vw,66dvh)}.say{width:auto;flex:0 1 44vw}.ctl{position:absolute;right:16px;bottom:8px;padding:0;gap:12px}.ic.l{width:50px;height:50px}.ic.xl{width:60px;height:60px}#pcue{min-height:0}#pleft{display:none}dialog{max-width:none}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{opacity:0;transform:translateY(14px)}}.btn:active,.ic:active,.tile:active{transform:scale(.97)}}
+
+.dose button{display:grid;grid-template-columns:1fr auto;gap:6px 12px;width:100%;padding:10px 0;text-align:left;font-size:15px}.dose button b{font-weight:600;color:var(--soft)}.dose i{grid-column:1/3;height:8px;border-radius:4px;background:var(--fill);overflow:hidden}.dose u{display:block;height:100%;border-radius:4px;background:var(--a)}
