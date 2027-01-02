@@ -19,7 +19,9 @@ The app needs a public https address, such as GitHub Pages. Open that address on
 - `body-rig.js`: poses, muscle highlights and camera
 - `body-mesh.js`: generated figure. Rebuild with `node tools/make-body.js`
 - `sw.js`, `app.webmanifest`, `icons/`: offline use and phone install. When you add a file to the app, list it in `sw.js`
+- `voice.mp3`, `voice.json`: the recorded instructions, made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). After changing any spoken text, run `tools/voice.mjs` again. Its first lines say how
 - `tools/sheet.html`: every pose on one page, for checking
-- `tools/coach.test.js`, `tools/camera.test.js`, `tools/hint.test.js`: run with `node` after changing the coach or the camera tests
+- `tools/form.js`: measures joints, spine, knees and contact points in every pose, and lists the ones outside the limits
+- `tools/coach.test.js`, `tools/camera.test.js`, `tools/hint.test.js`, `tools/voice.test.js`: run with `node` after changing the coach, the camera tests or any spoken text
 
 The figure starts from the MakeHuman base mesh, which is CC0 (public domain).
