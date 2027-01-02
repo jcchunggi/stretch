@@ -17,14 +17,14 @@ pike:{cam:[-38,8],props:[],c:{...both({F:[0,.08,.09],E:[-.3,0,1],d:[0,-1,0]})},a
 lift:{cam:[30,14],props:[],c:{g:.06,pel:[0,.13,0],pr:[14,0,0],sp:[10,0,0],...both({K:[0,1,0],f:[.45,1,0],H:[.25,.06,.26],d:FWD,p:[0,-1,0],E:[-1,.2,.5]})},a:{...both({F:[.845,.07,.07]})},b:{...both({F:[.81,.3,.07]}),pr:[11,0,0]}},
 pec:{top:1,cam:[100,7],props:[box(.11,1.05,.56,.1,2.1,.14)],c:{RF:[-.26,.08,.1],LF:[.27,.08,-.1],RH:[.0,1.7,.475],RE:[-.05,-1,.35],Rd:U,Rp:FWD},a:{pel:[-.02,.905,.02]},b:{pel:[.09,.9,.06],pr:[3,4,0],sp:[0,18,0]}},
 dowel:{top:1,cam:[50,8],props:[{t:'stick'}],c:{g:.9,RE:[1,-.5,1],LE:[.6,-1,-.5],Rd:[.75,.65,0],Rp:[0,0,-1],Ld:[0,0,1],Lp:[-1,0,0]},a:{RH:[.1,1.62,.47],LH:[.1,1.12,.12]},b:{RH:[-.13,1.57,.46],LH:[.22,1.13,.12]}},
-lat:{cam:[10,18],props:[box(.83,.17,0,.5,.34,.8)],c:{g:.06,...both({F:[-.42,.06,.11],K:[1,-1,0],f:[-1,-.05,0],E:[1,-.8,.2],p:[0,0,-1]})},a:{pel:[-.06,.53,0],pr:[62,0,0],sp:[4,0,0],hd:-5,...both({H:[.66,.64,.07],d:[-.2,1,0]})},b:{pel:[-.12,.5,0],pr:[82,0,0],sp:[-2,0,0],hd:4,...both({H:[.62,.63,.07],d:[-.6,1,0]})}},
+lat:{cam:[10,18],props:[box(.76,.17,0,.5,.34,.8)],c:{g:.06,...both({F:[-.42,.06,.11],K:[1,-1,0],f:[-1,-.05,0],E:[1,-.8,.2],p:[0,0,-1]})},a:{pel:[-.06,.53,0],pr:[62,0,0],sp:[4,0,0],hd:-5,...both({H:[.66,.64,.07],d:[-.2,1,0]})},b:{pel:[-.12,.5,0],pr:[82,0,0],sp:[-2,0,0],hd:4,...both({H:[.62,.63,.07],d:[-.6,1,0]})}},
 trap:{high:1,cam:[-8,24],props:[box(-.42,.38,0,1.15,.1,.34),box(-.85,.165,0,.08,.33,.3),box(.02,.165,0,.08,.33,.3),{t:'db',h:'R'}],c:{Rg:.9,pel:[-.35,.585,0],pr:[88,0,0],hd:-8,...both({F:[-1.27,.55,.1],K:[0,-1,0],f:[-1,-.25,0]}),LH:[.12,.16,-.22]},a:{RH:[.14,.13,.22]},b:{RH:[.52,.74,.44],RE:[-.6,1,.6]}},
 hang:{cam:[52,4],props:[bar(.02,2.178,0,1.2,'z'),box(.14,.13,0,.5,.26,.6)],c:{g:.9,...both({H:[-.01,2.09,.23],d:U,p:FWD,F:[.16,.34,.1],E:[0,0,1]})},a:{pel:[-.02,1.15,0]},b:{pel:[0,1.095,0]}},
 ankle:{cam:[-30,8],props:[box(.68,1,0,.1,2,1.5)],c:{g:.06,RF:[.4,.08,.1],LF:[-.34,.08,-.1],...wallHands(.58,1.22)},a:{pel:[.05,.82,0],pr:[6,0,0]},b:{pel:[.2,.735,0],pr:[6,0,0]}},
 couch:{cam:[32,10],props:[box(-.55,.9,0,.1,1.8,1.4)],c:{g:.06,RF:[-.42,.47,.1],RK:[.1,-1,0],Rf:[-.1,1,0],LF:[.47,.08,-.12],LK:[.3,1,0],...both({d:[.9,-.35,0],p:[-.35,-.9,0]})},a:{pel:[-.05,.42,0],pr:[42,0,0],sp:[6,0,0],hd:-18,RH:[.36,.56,-.05],LH:[.34,.55,-.19]},b:{pel:[-.06,.445,0],pr:[-4,0,0],RH:[.33,.57,-.04],LH:[.3,.56,-.2]}},
 split:{cam:[128,9],props:[box(.47,.075,.1,.46,.15,.42)],c:{RF:[.4,.23,.1],LF:[-.58,.15,-.1],Lf:[.6,-.8,0],LK:[.3,-1,0]},a:{pel:[-.04,.815,0],pr:[3,0,0]},b:{pel:[.15,.545,0],pr:[3,0,0]}},
 fsplit:{cam:[18,9],props:[box(.1,.18,.31,.2,.36,.12),box(.1,.18,-.31,.2,.36,.12)],c:{g:.06,Rf:[.35,1,0],RK:[0,1,0],LK:[0,-1,0],Lf:[-1,-.05,0],...both({H:[.08,.44,.3],p:[0,-1,0],d:FWD,E:[-1,0,.4]})},a:{pel:[0,.5,0],pr:[14,0,0],RF:[.7,.07,.1],LF:[-.68,.07,-.1]},b:{pel:[.02,.34,0],pr:[8,0,0],RF:[.825,.07,.1],LF:[-.78,.07,-.1]}},
-cross:{top:1,cam:[38,10],props:[],c:{RE:[.1,-.6,1],LE:[.8,-1,-.5],Lp:[-1,0,0]},a:{RH:[.5,1.34,.16],LH:[.34,1.2,-.02],Ld:[0,.6,1]},b:{RH:[.24,1.38,-.27],LH:[.27,1.3,.0],Ld:[-.3,.6,.8],sp:[0,-4,0]}},
+cross:{top:1,cam:[60,8],props:[],c:{RE:[1,-.2,1],LE:[.3,-1,-.6],Lp:[-1,0,0],Ld:[-.2,1,.4]},a:{RH:[.5,1.36,.05],LH:[.36,1.27,.1]},b:{RH:[.3,1.4,-.26],LH:[.34,1.34,0],sp:[0,-4,0]}},
 er:{top:1,cam:[-38,14],props:[box(.18,.4,.05,1.2,.1,.36),box(-.3,.18,.05,.08,.36,.3),box(.66,.18,.05,.08,.36,.3),{t:'db',h:'R'}],c:{Rg:.9,pel:[0,.57,0],pr:[2,0,0],RF:[.49,.53,.13],RK:[0,1,.15],LF:[.3,.08,-.3],LK:[1,.3,-.5],LH:[-.1,.53,-.3],Lp:[0,-1,0]},a:{RH:[.33,.9,-.1],RE:[.7,-.3,.8]},b:{RH:[.27,1.19,.17],RE:[.4,-1,.1]}},
 fly:{cam:[64,20],props:[box(-.22,.55,0,.1,1.1,1.1)],c:{g:.06,pel:[0,.13,0],...both({F:[.28,.07,.05],f:[1,0,0],p:[0,-1,0],E:[-.6,0,1],d:[.8,-.25,.35]})},a:{...both({K:[.15,1.1,1],H:[.17,.5,.3]})},b:{...both({K:[.15,.12,1],H:[.12,.25,.38]}),pr:[6,0,0]}},
 pan:{cam:[52,20],props:[box(0,.05,0,.34,.1,.42)],c:{g:.06,...both({F:[.53,.07,.73],K:[0,1,0],f:[.2,1,.25],p:[0,-1,0]})},a:{pel:[0,.235,0],...both({H:[.35,.3,.2]})},b:{pel:[.02,.235,0],pr:[52,0,0],sp:[22,0,0],hd:-22,...both({H:[.72,.075,.16],d:FWD})}},
@@ -38,7 +38,7 @@ rest:{cam:[-20,12],props:[],c:{pel:[0,.12,0],pr:[-90,0,0],...both({F:[.84,.08,.1
 knees:{cam:[-22,12],props:[],c:{pel:[0,.13,0],pr:[-90,0,0],...both({K:[-1,.8,.15],f:[.7,.7,0],E:[-.2,.4,1],d:[.3,-.35,-.9],p:[-.2,-1,0]})},a:{...both({F:[.3,.42,.11],H:[-.03,.47,.2]})},b:{pr:[-95,0,0],hd:12,...both({F:[.1,.42,.1],H:[-.14,.47,.16]})}},
 hug:{cam:[-22,12],props:[],c:{pel:[0,.12,0],pr:[-90,0,0],LF:[.84,.08,-.1],LK:[0,1,0],Lf:[.4,1,0],RK:[-1,.8,.1],Rf:[.7,.7,0],...both({E:[-.2,.4,1],d:[.3,-.35,-.9],p:[-.2,-1,0]})},a:{RF:[.35,.4,.1],RH:[-.05,.46,.18],LH:[-.05,.46,.03]},b:{RF:[.1,.43,.1],hd:10,RH:[-.15,.48,.17],LH:[-.15,.48,.03]}},
 fig4:{cam:[-38,16],props:[],c:{pel:[0,.12,0],pr:[-90,0,0],RK:[-.3,.2,1],Rf:[.2,.6,-1],LK:[-1,1,0],...both({E:[-.2,.3,1]})},a:{LF:[.42,.08,-.1],Lf:[1,0,0],LK:[0,1,0],RF:[.22,.52,-.06],...both({H:[.0,.4,.2]})},b:{LF:[.3,.5,-.1],Lf:[.7,.7,0],RF:[-.05,.6,-.06],RH:[-.02,.45,.08],LH:[-.02,.45,-.2]}},
-stwist:{cam:[24,52],high:1,props:[],c:{pel:[0,.14,0],pr:[-90,0,0],...both({H:[-.44,.07,.6],p:[0,1,0]})},a:{...both({F:[.4,.08,.1],K:[0,1,0]})},b:{pel:[0,.17,0],tw:-72,sp:[0,66,0],hy:-20,RF:[.34,.12,.44],LF:[.3,.22,.38],RK:[-.7,.05,1],LK:[-.7,.3,1],Rf:[.9,0,.4],Lf:[.9,0,.4]}},
+stwist:{cam:[24,52],high:1,props:[],c:{pel:[0,.14,0],pr:[-90,0,0],...both({H:[-.5,.07,.69],E:[1,-1,0],p:[0,1,0],d:[0,0,1]})},a:{...both({F:[.4,.08,.1],K:[0,1,0]})},b:{pel:[0,.17,0],tw:-72,sp:[0,66,0],hy:-20,RF:[.34,.12,.44],LF:[.3,.22,.38],RK:[-.7,.05,1],LK:[-.7,.3,1],Rf:[.9,0,.4],Lf:[.9,0,.4]}},
 baby:{cam:[-30,12],props:[],c:{pel:[0,.13,0],pr:[-92,0,0],...both({K:[-1,0,.8],f:[-1,.25,.1],E:[0,.3,1]})},a:{...both({F:[.1,.64,.18],H:[-.14,.45,.25]})},b:{...both({F:[-.08,.58,.32],H:[-.22,.45,.37]})}},
 legsup:{cam:[-16,10],props:[box(.3,.55,0,.08,1.1,1.1)],mat:1,c:{pel:[.05,.13,0],pr:[-90,0,0],...both({K:[-1,0,.1],f:[-1,.3,.1],H:[.02,.07,.38],E:[0,0,1],p:[0,1,0]})},a:{...both({F:[.17,.94,.1]})},b:{...both({F:[.19,.95,.12]})}},
 rbfly:{cam:[40,26],high:1,props:[],c:{pel:[0,.12,0],pr:[-90,0,0],...both({F:[.42,.08,.05],f:[1,0,-.1],H:[.0,.07,.36],E:[0,0,1],p:[0,1,0]})},a:{...both({K:[0,1,.5]})},b:{...both({K:[0,.12,1]})}},
@@ -76,11 +76,11 @@ femglide:{cam:[-26,8],props:[],c:{pel:[-.1,.165,0],pr:[80,0,0],...both({K:[0,-1,
 armglide:{top:1,cam:[74,6],props:[],c:{Rp:[0,0,1],RE:[-.2,-1,.1]},a:{RH:[.1,1.36,.5],Rd:[.2,1,0],hr:-16},b:{RH:[.03,1.4,.72],Rd:[-.2,1,0],hr:22}},
 nfema:{cam:[28,10],like:'nfem',props:[],c:{RF:[-.62,.075,.1],RK:[.3,-1,0],Rf:[-1,-.1,0],LF:[.4,.08,-.12],LK:[.6,1,0],...both({E:[-1,0,.5],p:[-.35,-.9,0],d:[.9,-.35,0]}),RH:[.39,.58,-.05],LH:[.37,.57,-.2]},a:{pel:[-.16,.47,0],pr:[2,0,0],sp:[40,0,0],hd:40},b:{pel:[.02,.445,0],pr:[6,0,0],sp:[44,0,0],hd:40}},
 nfem:{cam:[28,10],props:[],c:{RF:[-.62,.075,.1],RK:[.3,-1,0],Rf:[-1,-.1,0],LF:[.4,.08,-.12],LK:[.6,1,0],...both({E:[-1,0,.5],p:[-.35,-.9,0],d:[.9,-.35,0]}),pel:[.02,.445,0],RH:[.39,.58,-.05],LH:[.37,.57,-.2]},a:{pr:[6,0,0],sp:[44,0,0],hd:40},b:{pr:[6,0,0],sp:[44,0,0],hd:-22}},
-nscia:{cam:[-26,8],like:'nsci',props:[box(-.02,.215,0,.42,.43,.5)],c:{pel:[0,.54,0],LF:[.42,.08,-.11],LK:[1,1,0],RK:[1,1,0],pr:[10,0,0],sp:[40,0,0],hd:44,...both({H:[.2,.6,.13],p:[0,-1,0],E:[-.3,.2,1]})},a:{RF:[.36,.08,.11]},b:{RF:[.8,.36,.11],Rf:[.35,1,0]}},
-nsci:{cam:[-26,8],props:[box(-.02,.215,0,.42,.43,.5)],c:{pel:[0,.54,0],LF:[.42,.08,-.11],LK:[1,1,0],RK:[1,1,0],RF:[.8,.36,.11],Rf:[.35,1,0],pr:[10,0,0],sp:[40,0,0],...both({H:[.2,.6,.13],p:[0,-1,0],E:[-.3,.2,1]})},a:{hd:44},b:{hd:-34}},
+nscia:{cam:[-26,8],like:'nsci',props:[box(-.02,.215,0,.42,.43,.5)],c:{pel:[0,.54,0],LF:[.42,.08,-.11],LK:[1,1,0],RK:[1,1,0],pr:[10,0,0],sp:[40,0,0],hd:44,...both({H:[.31,.655,.13],p:[0,-1,0],d:[1,-.2,0],E:[-1,.1,.7]})},a:{RF:[.36,.08,.11]},b:{RF:[.8,.36,.11],Rf:[.35,1,0]}},
+nsci:{cam:[-26,8],props:[box(-.02,.215,0,.42,.43,.5)],c:{pel:[0,.54,0],LF:[.42,.08,-.11],LK:[1,1,0],RK:[1,1,0],RF:[.8,.36,.11],Rf:[.35,1,0],pr:[10,0,0],sp:[40,0,0],...both({H:[.31,.655,.13],p:[0,-1,0],d:[1,-.2,0],E:[-1,.1,.7]})},a:{hd:44},b:{hd:-34}},
 narma:{top:1,cam:[74,6],like:'narm',props:[],c:{Rp:[0,0,1],RE:[-.2,-1,.1]},a:{RH:[.1,1.36,.5],Rd:[.2,1,0]},b:{RH:[.03,1.4,.72],Rd:[-.2,1,0]}},
 narm:{top:1,cam:[74,6],props:[],c:{Rp:[0,0,1],RE:[-.2,-1,.1],RH:[.03,1.4,.72],Rd:[-.2,1,0]},a:{hr:0},b:{hr:30}},
-floss:{cam:[-26,8],props:[box(-.02,.215,0,.42,.43,.5)],c:{pel:[0,.54,0],LF:[.42,.08,-.11],LK:[1,1,0],RK:[1,1,0],...both({H:[.2,.6,.13],p:[0,-1,0],E:[-.3,.2,1]})},a:{pr:[10,0,0],sp:[40,0,0],hd:44,RF:[.36,.08,.11]},b:{pr:[2,0,0],sp:[6,0,0],hd:-22,RF:[.82,.44,.11],Rf:[.35,1,0]}},
+floss:{cam:[-26,8],props:[box(-.02,.215,0,.42,.43,.5)],c:{pel:[0,.54,0],LF:[.42,.08,-.11],LK:[1,1,0],RK:[1,1,0],...both({H:[.31,.655,.13],p:[0,-1,0],d:[1,-.2,0],E:[-1,.1,.7]})},a:{pr:[10,0,0],sp:[40,0,0],hd:44,RF:[.36,.08,.11]},b:{pr:[2,0,0],sp:[6,0,0],hd:-22,RF:[.82,.44,.11],Rf:[.35,1,0]}},
 ninety:{cam:[104,26],high:1,props:[],c:{pel:[-.06,.15,0],RF:[.38,.09,-.17],RK:[.4,.15,1],Rf:[.2,-.05,-1],LF:[-.33,.09,-.46],LK:[.4,.2,-1],Lf:[-1,-.1,-.2],...both({p:[0,-1,0],d:FWD,E:[-.6,.2,1]})},a:{pr:[8,0,0],...both({H:[.34,.07,.26]})},b:{pr:[48,0,0],sp:[10,0,0],hd:-16,...both({H:[.6,.07,.2]})}},
 thread:{cam:[148,14],props:[],c:{...both({F:[-.66,.06,.11],K:[1,-1,0],f:[-1,-.05,0],p:[0,-1,0],d:FWD,E:[-1,.2,.4]})},a:{pel:[-.25,.5,0],pr:[88,0,0],hd:-10,RH:[.26,.075,.17],LH:[.26,.075,-.17]},b:{pel:[-.25,.49,0],pr:[110,0,0],sp:[0,48,0],hd:6,hy:20,RH:[.16,.07,-.48],Rd:[.1,0,-1],Rp:[0,1,0],RE:[1,.2,.3],LH:[.5,.075,-.16]}},
 };
@@ -157,21 +157,25 @@ const pose=(id,left)=>{const x=X[id],a={...stand,...x.c,...x.a},b={...stand,...x
 const un=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const IX=un(M.ix,Uint8Array),WT=un(M.wt,Uint8Array),TRI=un(M.tri,Uint16Array),PT=M.parts,n0=IX.length/4,nc=PT.cloth.v[1],c0=PT.cloth.v[0],n=n0+nc,nSkin=PT.skin.v[1];
 const sst=(x,a,b)=>THREE.MathUtils.smoothstep(x,a,b),along=(p,a,b)=>{let t=0,l=0;for(let i=0;i<3;i++){const d=b[i]-a[i];t+=(p[i]-a[i])*d;l+=d*d}return t/l};
+const COLLAR=.006,SLOPE=.016,NARROW=.018;
 // How far inside each garment a point is, in metres (negative = outside). Same sums as in the shader.
-const shirtIn=(p,J)=>Math.min(p[1]-J.hip[1],J.neck[1]-.012-(p[0]-J.neck[0])*.42-p[1],(.56-along([p[0],p[1],Math.abs(p[2])],J.sh,J.el))*.25+Math.max(0,J.sh[2]+.02-Math.abs(p[2]))*4);
+// The third part is the sleeve. It lets go of the trunk, which below the armpit can be wider than the shoulders.
+const shirtIn=(p,J)=>Math.min(p[1]-J.hip[1],J.neck[1]+J.collar-(p[0]-J.neck[0])*.42-p[1],(.56-along([p[0],p[1],Math.abs(p[2])],J.sh,J.el))*.25+Math.max(0,J.sh[2]+.02-Math.abs(p[2]),Math.min(J.sh[1]-.2-p[1],J.sh[2]+.1-Math.abs(p[2])))*4);
 const shortsIn=(p,J)=>Math.min(J.hip[1]+.13-p[1],(.58-along([p[0],p[1],Math.abs(p[2])],J.hip,J.kn))*.42,.3-Math.abs(p[2]));
 const hairY=[[-.17,-.075],[-.125,-.06],[-.112,-.03],[-.106,-.005],[-.08,-.004],[-.068,-.014],[-.057,-.005],[-.05,.03],[-.03,.05],[-.01,.062],[.05,.07]];
 const hairIn=(p,J)=>{const x=p[0]-J.eye[0],y=p[1]-J.eye[1];let i=1;while(i<hairY.length-1&&x>hairY[i][0])i++;const[a,b]=hairY[i-1],[c,d]=hairY[i];return y-(b+(d-b)*Math.max(0,Math.min(1,(x-a)/(c-a))))};
 function make(who){
- const{J,pos:raw}=M[who],r=un(raw,Int16Array),fem=who==='woman',P=new Float32Array(n*3),base=new Float32Array(n*3),kind=new Float32Array(n),ix=new Uint8Array(n*4),wt=new Uint8Array(n*4);
+ const{J:J0,pos:raw}=M[who],J={...J0,collar:who==='woman'?COLLAR:-.012},r=un(raw,Int16Array),fem=who==='woman',P=new Float32Array(n*3),base=new Float32Array(n*3),kind=new Float32Array(n),ix=new Uint8Array(n*4),wt=new Uint8Array(n*4);
  for(let i=0;i<n;i++){const j=i<n0?i:c0+i-n0;for(let k=0;k<3;k++)base[i*3+k]=P[i*3+k]=r[j*3+k]/16000;for(let k=0;k<4;k++){ix[i*4+k]=IX[j*4+k];wt[i*4+k]=WT[j*4+k]}kind[i]=i<nSkin?0:i<PT.lashes.v[0]?1:i<c0?2:i<n0?3:4}
+ if(fem){const arm=M.bones.map(b=>/^(uswg|uarm|farm|ftws|hand|fin)/.test(b)?1:/^clav/.test(b)?.6:0);for(let i=0;i<n;i++){let w=0;for(let k=0;k<4;k++)w+=arm[ix[i*4+k]]*wt[i*4+k]/255;if(w){base[i*3+1]=P[i*3+1]-=SLOPE*w;base[i*3+2]=P[i*3+2]-=Math.sign(P[i*3+2])*NARROW*w}}
+  for(const k of['sh','el','wr','f1','f2','tip','index','pinky'])J[k]=[J[k][0],J[k][1]-SLOPE,J[k][2]-NARROW]}
  const at=i=>[base[i*3],base[i*3+1],base[i*3+2]],idx=[],ct=PT.cloth.tri;
  const tri=(a,b,c,d,f)=>{for(let i=a;i<a+b;i+=3){const t=[TRI[i],TRI[i+1],TRI[i+2]];if(t.some(x=>f(at(x))))idx.push(t[0]+c,t[1]+c,t[2]+c)}};
  const all=new THREE.BufferGeometry();all.setAttribute('position',new THREE.BufferAttribute(base,3));all.setIndex([...TRI,...[...TRI.subarray(ct[0],ct[0]+ct[1])].map(x=>x+nc)]);all.computeVertexNormals();const N=all.attributes.normal.array;
  tri(0,PT.skin.tri[1],0,0,p=>shirtIn(p,J)<.05&&shortsIn(p,J)<.13);tri(PT.eyes.tri[0],PT.eyes.tri[1],0,0,()=>true);tri(ct[0],ct[1],0,0,p=>shirtIn(p,J)>-.004);tri(ct[0],ct[1],nc,0,p=>shortsIn(p,J)>-.004);
  for(let i=0;i<nSkin;i++){const p=at(i),dx=p[0]-J.eye[0],dy=p[1]-J.eye[1];if(dy<-.1||Math.abs(p[2])>(fem?.073:.071)&&dx>-.12&&dx<-.06&&dy<.01)continue;const d=sst(hairIn(p,J),-.002,.02)*(.004+sst(dy,.02,.085)*(fem?.007:.014));for(let k=0;k<3;k++)P[i*3+k]+=N[i*3+k]*d}
  for(let i=c0;i<n;i++){const p=at(i),m=[p[0],p[1],Math.abs(p[2])],s=Math.sign(p[2])||1;let d;
-  if(kind[i]===3){const a=sst(along(m,J.sh,J.el),.1,.56),b=sst(p[1],J.hip[1]-.02,J.hip[1]+.08)*(1-sst(p[1],J.spine2[1],J.sh[1]));d=fem?.006+a*.006+b*.005:.008+a*.011+b*.013;d*=.25+.75*sst(J.neck[1]-.012-(p[0]-J.neck[0])*.42-p[1],0,.045)}
+  if(kind[i]===3){const a=sst(along(m,J.sh,J.el),.1,.56),b=sst(p[1],J.hip[1]-.02,J.hip[1]+.08)*(1-sst(p[1],J.spine2[1],J.sh[1]));const hem=1-sst(p[1],J.hip[1]+.02,J.hip[1]+.17);d=fem?.006+a*.006+b*.005+hem*.01:.008+a*.003+b*.013;d*=.25+.75*sst(J.neck[1]+J.collar-(p[0]-J.neck[0])*.42-p[1],0,.045)}
   else{const a=sst(along(m,J.hip,J.kn),-.1,.58),inner=N[i*3+2]*s<0?1+N[i*3+2]*s*.6:1;d=(fem?.005+a*.007:.007+a*.021)*inner}
   for(let k=0;k<3;k++)P[i*3+k]+=N[i*3+k]*d}
  const g=new THREE.BufferGeometry(),A=(k,a,s,nn)=>g.setAttribute(k,new THREE.BufferAttribute(a,s,nn));A('position',P,3);A('rest',base,3);A('kind',kind,1);A('skinIndex',ix,4);A('skinWeight',wt,4,true);g.setIndex(idx);
@@ -189,9 +193,9 @@ const G=c=>'vec3('+new THREE.Color(c).toArray().map(x=>x.toFixed(4)).join()+')';
 const HL=hairY.slice(1).map((b,i)=>{const[x,y]=hairY[i],F=n=>'('+n.toFixed(4)+')';return 'if(x>'+F(x)+')r=mix('+F(y)+','+F(b[1])+',clamp((x-'+F(x)+')/'+F(b[0]-x)+',0.,1.));'}).join('');
 // Flat colours with one soft shadow tone, painted per pixel from the unposed position
 const PAINT=`
-uniform vec3 uEye,uHip,uKn,uSh,uEl,uNeck,uShirt,uShorts,uSkin,uHair;uniform float uFem;
+uniform vec3 uEye,uHip,uKn,uSh,uEl,uNeck,uShirt,uShorts,uSkin,uHair;uniform float uFem,uCollar;
 float along(vec3 p,vec3 a,vec3 b){vec3 d=b-a;return dot(p-a,d)/dot(d,d);}
-float shirtIn(vec3 p){vec3 m=vec3(p.xy,abs(p.z));return min(min(p.y-uHip.y+.0,uNeck.y-.012-(p.x-uNeck.x)*.42-p.y),(.56-along(m,uSh,uEl))*.25+max(0.,uSh.z+.02-m.z)*4.);}
+float shirtIn(vec3 p){vec3 m=vec3(p.xy,abs(p.z));return min(min(p.y-uHip.y+.0,uNeck.y+uCollar-(p.x-uNeck.x)*.42-p.y),(.56-along(m,uSh,uEl))*.25+max(0.,max(uSh.z+.02-m.z,min(uSh.y-.2-p.y,uSh.z+.1-m.z)))*4.);}
 float shortsIn(vec3 p){vec3 m=vec3(p.xy,abs(p.z));return min(min(uHip.y+.13-p.y,(.58-along(m,uHip,uKn))*.42),.3-m.z);}
 float cut(float d){float w=fwidth(d)+1e-5;return smoothstep(-w,w,d);}
 float hairline(float x){float r=(${hairY[0][1]});${HL}return r;}
@@ -206,7 +210,7 @@ vec3 look(vec3 p,float kind){vec3 e=vec3(p.x-uEye.x,p.y-uEye.y,abs(p.z));
    float by=e.y-mix(.0165,.0205,uFem)+pow(abs(e.z-.033),2.)*11.-.0015;c=mix(c,uHair,cut(mix(.0036,.0024,uFem)-abs(by))*cut(.019-abs(e.z-.034)));}
   bool ear=e.z>mix(.071,.073,uFem)&&e.x>-.12&&e.x<-.06&&e.y<.006;if(!ear)c=mix(c,uHair,cut(e.y-hairline(e.x)));}
  return c;}`;
-const uni={uC:{value:0},uS:{value:0},uW:{value:0},uT:{value:0},uFem:{value:0}};for(const k of['uEye','uHip','uKn','uSh','uEl','uNeck'])uni[k]={value:new V3()};for(const k of['uShirt','uShorts','uSkin','uHair'])uni[k]={value:new THREE.Color()};
+const uni={uC:{value:0},uS:{value:0},uW:{value:0},uT:{value:0},uFem:{value:0},uCollar:{value:0}};for(const k of['uEye','uHip','uKn','uSh','uEl','uNeck'])uni[k]={value:new V3()};for(const k of['uShirt','uShorts','uSkin','uHair'])uni[k]={value:new THREE.Color()};
 const TONE='float lit=smoothstep(-.03,.03,dot(normalize(vN),vec3(.3,.78,.55))-.12);diffuseColor.rgb*=mix(vec3(.84,.82,.88),vec3(1.),lit);';
 const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,toneMapped:false});
 mat.onBeforeCompile=s=>{Object.assign(s.uniforms,uni);
@@ -221,6 +225,7 @@ const mesh=new THREE.SkinnedMesh(new THREE.BufferGeometry(),mat);mesh.castShadow
 const bones=M.bones.map(name=>{const b=new THREE.Bone();b.name=name;return b}),by=Object.fromEntries(bones.map(b=>[b.name,b]));
 const put=o=>{for(const k in o){by[k].position.copy(o[k][0]);by[k].quaternion.copy(o[k][1])}};
 const bun=new THREE.Mesh(new THREE.SphereGeometry(.04,28,20),flat(0));bun.castShadow=true;by.head.add(bun);
+const bunAt=new V3(),restBun=()=>{const w=bunAt.clone().applyQuaternion(by.head.quaternion).add(by.head.position);w.y=Math.max(w.y,.044);bun.position.copy(w.sub(by.head.position).applyQuaternion(by.head.quaternion.clone().invert()))};
 const figure=new THREE.Group();figure.add(...bones,mesh);
 const LOOKS={man:{uSkin:'#dca184',uHair:'#2b2230'},woman:{uSkin:'#c98a68',uHair:'#4a2a22'}};
 // Backdrop, shirt and shorts for each picture, so a list of them reads as a set
@@ -230,8 +235,8 @@ const setOf=id=>SETS[Object.keys(X).indexOf(X[id]?.like||id)%SETS.length];
 const made={};let who=null,nor,pos,hot;
 function person(k){if(who===k)return;who=k;const m=made[k]??=make(k);({J,REST,LEN}=m);nor=m.N;pos=m.base;hot=m.g.attributes.hot;
  put(m.bind);by.spine2.scale.set(1,1,1);figure.updateMatrixWorld(true);mesh.geometry=m.g;mesh.bind(new THREE.Skeleton(bones),new THREE.Matrix4());
- bun.visible=m.fem;bun.position.copy(v(J.eye)).add(new V3(-.2,.045,-J.eye[2])).sub(v(J.head));bun.scale.set(.85,1,1.05);
- const[e,h,kn,s,el,nk]=[J.eye,J.hip,J.kn,J.sh,J.el,J.neck];uni.uEye.value.set(...e);uni.uHip.value.set(...h);uni.uKn.value.set(...kn);uni.uSh.value.set(...s);uni.uEl.value.set(...el);uni.uNeck.value.set(...nk);uni.uFem.value=+m.fem;for(const c in LOOKS[k])uni[c].value.set(LOOKS[k][c]);bun.material.color.set(LOOKS[k].uHair)}
+ bun.visible=m.fem;bunAt.copy(v(J.eye)).add(new V3(-.2,.045,-J.eye[2])).sub(v(J.head));bun.position.copy(bunAt);bun.scale.set(.85,1,1.05);
+ const[e,h,kn,s,el,nk]=[J.eye,J.hip,J.kn,J.sh,J.el,J.neck];uni.uEye.value.set(...e);uni.uHip.value.set(...h);uni.uKn.value.set(...kn);uni.uSh.value.set(...s);uni.uEl.value.set(...el);uni.uNeck.value.set(...nk);uni.uFem.value=+m.fem;uni.uCollar.value=J.collar;for(const c in LOOKS[k])uni[c].value.set(LOOKS[k][c]);bun.material.color.set(LOOKS[k].uHair)}
 // Muscle paths are drawn on a simple upright body, then moved onto the real one and pulled to its surface
 const paths={};
 function pathOn(key){const id=who+key;if(paths[id])return paths[id];const[,path,,dir]=MU[key],L=(a,b,t)=>a+(b-a)*t;
@@ -281,7 +286,7 @@ function extent(){const P=[];for(const m of[0,.5,1]){const o=solve(blend(S.p[0],
 function draw(m,s,w,time=0,c=0,ph=null){if(!S.id)return;last=[m,s,w,time,c,ph];uni.uC.value=c;const q=blend(S.p[0],S.p[1],m),air=Math.sin(time*1.5);
  // Alive, not frozen: the chest breathes, and the body strains a little while pushing
  q.sp[0]-=air*1.3;if(c>.5){q.pr[0]+=Math.sin(time*7)*.5;q.sp[0]+=Math.sin(time*11)*.35}
- const r=solve(q);put(r.o);by.spine2.scale.set(1+air*.028,1,1+air*.016);S.live.forEach(f=>f(r.o));point(r.o,ph,c>.5,time);uni.uS.value=s;uni.uW.value=w;uni.uT.value=time||0;
+ const r=solve(q);put(r.o);restBun();by.spine2.scale.set(1+air*.028,1,1+air*.016);S.live.forEach(f=>f(r.o));point(r.o,ph,c>.5,time);uni.uS.value=s;uni.uW.value=w;uni.uT.value=time||0;
  if(api.zoom){const c=r.o[api.zoom[0]][0],k=api.zoom[1];S.ext=[c.clone().addScalar(k),c.clone().addScalar(-k)]}
  if(!S.mat){const P=[];for(const m of[0,1]){const o=solve(blend(S.p[0],S.p[1],m)).o;for(const b of['pelvis','footR','footL','shinR','shinL'])P.push(o[b][0])}const r=a=>{const q=P.map(p=>p[a]);return[Math.min(...q),Math.max(...q)]},x=r('x'),z=r('z');S.mat=[(x[0]+x[1])/2,(z[0]+z[1])/2,z[1]-z[0]>x[1]-x[0]+.15]}
  yoga.position.x=S.mat[0];yoga.position.z=S.mat[1];yoga.rotation.z=S.mat[2]?Math.PI/2:0;
