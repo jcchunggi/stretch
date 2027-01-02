@@ -26,7 +26,7 @@ function stack({open,pair,level,cap,warm,rest,plus}){const T=timeline(),up=level
 // ---------- results. Each is {d, v:[left,right] or [value]}. The stiffer side decides.
 const worst=(t,r)=>TESTS[t].up?Math.min(...r.v):Math.max(...r.v),latest=t=>me.tests[t]?.at(-1),pass=(t,v,goal)=>TESTS[t].up?v>=goal:v<=goal;
 // A nerve that only eases a little is normal, so it scores as good. Otherwise 0 to 10: a test's first four marks count as 0, 3.3, 6.7 and 10
-function rate(t,v){if(TESTS[t].pick)return[0,2.5,7,10][v];const m=TESTS[t].marks.map(x=>x[0]),up=m[1]>m[0];for(let i=0;i<3;i++)if(i===2||(up?v<m[i+1]:v>m[i+1]))return Math.round(Math.max(0,Math.min(10,(i+(v-m[i])/(m[i+1]-m[i]))*10/3))*10)/10}
+function rate(t,v){if(TESTS[t].feel)return[0,2.5,7,10][v];const m=TESTS[t].marks.map(x=>x[0]),up=m[1]>m[0];for(let i=0;i<3;i++)if(i===2||(up?v<m[i+1]:v>m[i+1]))return Math.round(Math.max(0,Math.min(10,(i+(v-m[i])/(m[i+1]-m[i]))*10/3))*10)/10}
 const GOOD=6.7,SOON=14,FULL=42;
 // The ladder: every part with its score, lowest first to fix. On a tie the earlier part in the list wins, so length comes before strength.
 function scale(keys){const rows=keys.map(k=>{const r=latest(PARTS[k].t);return{k,r,s:r?rate(PARTS[k].t,worst(PARTS[k].t,r)):null}}),done=rows.filter(x=>x.r),low=done.reduce((m,x)=>!m||x.s<m.s?x:m,null);return{rows,done:done.length,lim:low&&low.s<GOOD&&(done.length>1||keys.length===1)?low.k:null}}
