@@ -132,7 +132,7 @@ hsquat:[["squat"],"Sink slowly halfway, with a chair in reach, then come up.","S
 pec:[["over","ext"],"Keep the elbow just below your shoulder and turn your chest away a little.","Step further through and turn your chest away."],
 lat:[["over"],"Stay close to the bench and sink your chest a little.","Kneel further back and sink your chest below your elbows."],
 pup:[["over"],"Walk your hands forward a little and sink your chest slightly.","Straighten your arms and bring your chest close to the floor."],
-child:[["over"],"Reach your arms forward a little. Your hips can stay off your heels.","Walk your hands further forward and press your armpits down."],
+child:[["over"],"Reach your arms forward a little.","Walk your hands further forward and press your armpits down."],
 hang:[["over"],"Keep most of your weight on your feet.","Take more weight off your feet. Keep your shoulders comfortable."],
 trap:[["over"],"Lift that arm up and out only as high as is easy, then lower it.","Lift that arm higher without shrugging, then lower it slowly."],
 dowel:[["rotate"],"Keep the elbow low. Draw the bottom of the stick forward a little with your other hand.","Keep the elbow level with your shoulder. Draw the bottom of the stick further forward with your other hand."],
